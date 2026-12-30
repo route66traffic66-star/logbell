@@ -1,0 +1,8 @@
+# Only what the Dockerfile compiles. A data directory next to the sources never becomes part of an image.
+*
+!go.mod
+!go.sum
+!cmd
+!internal
+**/testdata
+**/*_test.go

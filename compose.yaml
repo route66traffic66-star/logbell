@@ -1,0 +1,46 @@
+# docker compose up -d --build
+# Before the first start: put LOGBELL_DIR=/the/directory into a file named .env next to this one. See docs/docker.md.
+services:
+  logbell:
+    build:
+      context: .
+      args:
+        VERSION: ${LOGBELL_VERSION:-docker}
+    image: logbell
+    container_name: logbell
+    # Logbell tells devices apart by the address their logs come from. Behind the network of Docker that address can
+    # become the one of Docker's gateway, and all devices turn into one. With the network of the host it stays, and
+    # there are no ports to publish: 514 (UDP and TCP), 6514 and 8080 are those of the host.
+    network_mode: host
+    restart: unless-stopped
+    # Received logs are written before it ends.
+    stop_grace_period: 30s
+    volumes:
+      # On an SSD, not on an SD card. The directory has to exist: if the disk is not mounted, the container does not
+      # start, instead of starting empty on the card.
+      - type: bind
+        source: ${LOGBELL_DIR:?put LOGBELL_DIR=/a/directory/on/an/SSD into the file .env, see docs/docker.md}
+        target: /data
+        bind:
+          create_host_path: false
+      # The clock of the host: maintenance windows and the duty roster go by it.
+      - type: bind
+        source: /etc/localtime
+        target: /etc/localtime
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE # port 514
+      - DAC_OVERRIDE # a data directory that belongs to another user of the host
+      - FOWNER # the same
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
