@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 const digestPendingSchema = `

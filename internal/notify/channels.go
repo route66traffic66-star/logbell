@@ -17,7 +17,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // Field is one setting of a channel; the page builds its form from these.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // An incident remembers what went down (syslog.Message.Down). The log that says it is back closes the

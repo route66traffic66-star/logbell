@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/settings"
+	"github.com/route66traffic66-star/logbell/internal/settings"
 )
 
 // listIncidents returns first-class incidents filtered by state ("active",

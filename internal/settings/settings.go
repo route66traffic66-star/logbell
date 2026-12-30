@@ -12,10 +12,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/githubflyideas/logbell/internal/duty"
-	"github.com/githubflyideas/logbell/internal/notify"
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/secret"
+	"github.com/route66traffic66-star/logbell/internal/duty"
+	"github.com/route66traffic66-star/logbell/internal/notify"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/secret"
 )
 
 type Settings struct {

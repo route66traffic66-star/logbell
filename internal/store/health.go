@@ -3,7 +3,7 @@ package store
 import (
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // Rule health counts: aggregated by day (only 9 days kept, rows = rules x days, bounded);

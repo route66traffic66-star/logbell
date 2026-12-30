@@ -3,8 +3,8 @@ package rules
 import (
 	"sync"
 
-	"github.com/githubflyideas/logbell/internal/rematch"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/rematch"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // line is a log line held against many rules. Its folded text is made when a rule first asks for it.

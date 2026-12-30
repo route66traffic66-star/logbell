@@ -1,7 +1,7 @@
 package settings
 
 import (
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // legacySeedNames maps the pre-3.0 Chinese seed rule names, verified against

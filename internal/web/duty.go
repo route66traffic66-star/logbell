@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/duty"
+	"github.com/route66traffic66-star/logbell/internal/duty"
 )
 
 // dutyNow says who is on duty at this moment.

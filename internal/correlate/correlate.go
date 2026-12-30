@@ -21,8 +21,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // Incident-recognition parameters are fixed: chosen well for the user, with no extra knobs.

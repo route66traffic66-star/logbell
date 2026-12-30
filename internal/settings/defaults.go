@@ -3,7 +3,7 @@ package settings
 import (
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 func d(x time.Duration) rules.Duration { return rules.Duration(x) }

@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/githubflyideas/logbell/internal/rematch"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/rematch"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // Cond is a field condition, e.g. port_desc contains "uplink", state equals down, cpu greater than 80.

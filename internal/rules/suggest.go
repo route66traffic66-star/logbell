@@ -6,8 +6,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/githubflyideas/logbell/internal/kb"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/kb"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // "Create a rule from a log line": split one log line into conditions the user can tick (device, module, event, fields, keywords),

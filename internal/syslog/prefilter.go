@@ -7,7 +7,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/githubflyideas/logbell/internal/rematch"
+	"github.com/route66traffic66-star/logbell/internal/rematch"
 )
 
 // Re is a regex with keyword prefiltering.

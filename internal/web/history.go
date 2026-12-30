@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/audit"
-	"github.com/githubflyideas/logbell/internal/health"
-	"github.com/githubflyideas/logbell/internal/store"
+	"github.com/route66traffic66-star/logbell/internal/audit"
+	"github.com/route66traffic66-star/logbell/internal/health"
+	"github.com/route66traffic66-star/logbell/internal/store"
 )
 
 // storageCheck reports database write state: a failed disk write means logs are being lost, and external monitoring must see that.

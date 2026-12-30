@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // ScanLogs streams history logs in [from, to) in ascending receive time, calling back per entry without loading a whole batch into memory.

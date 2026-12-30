@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/correlate"
-	"github.com/githubflyideas/logbell/internal/notify"
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/store"
+	"github.com/route66traffic66-star/logbell/internal/correlate"
+	"github.com/route66traffic66-star/logbell/internal/notify"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/store"
 )
 
 // maxWaiting is how many digests still being collected a list names; an outage of the whole network has one per device.

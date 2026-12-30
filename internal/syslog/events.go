@@ -6,7 +6,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/githubflyideas/logbell/internal/rematch"
+	"github.com/route66traffic66-star/logbell/internal/rematch"
 )
 
 // Event is one entry in the event catalog: users tick it from a dropdown in a rule instead of writing their own regex.

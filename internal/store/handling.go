@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // Alert handling: acknowledge (ack) and maintenance windows / muting (mute), matching Zabbix acknowledge and

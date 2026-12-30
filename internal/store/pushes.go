@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // The delivery log: every notification that went out, the alerts it stood for (alerts.push_id)

@@ -3,7 +3,7 @@ package rules
 import (
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // BacktestResult is the result of backtesting one rule against historical logs.

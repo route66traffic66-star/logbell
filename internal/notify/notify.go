@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // Target is one notification channel, configured in the Web console.

@@ -26,7 +26,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // parseHeaders parses "Name: value" lines into an http.Header, rejecting

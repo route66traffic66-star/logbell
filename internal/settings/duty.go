@@ -3,8 +3,8 @@ package settings
 import (
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/duty"
-	"github.com/githubflyideas/logbell/internal/notify"
+	"github.com/route66traffic66-star/logbell/internal/duty"
+	"github.com/route66traffic66-star/logbell/internal/notify"
 )
 
 // numberChannels gives every channel a number of its own. A channel sent without one, as programs written before

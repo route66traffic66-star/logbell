@@ -5,9 +5,9 @@ import (
 	"log"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/notify"
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/store"
+	"github.com/route66traffic66-star/logbell/internal/notify"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/store"
 )
 
 // resumeWithin is how old a notification may be for a new start to go on delivering it.

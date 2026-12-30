@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/correlate"
-	"github.com/githubflyideas/logbell/internal/notify"
-	"github.com/githubflyideas/logbell/internal/portmon"
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/store"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/correlate"
+	"github.com/route66traffic66-star/logbell/internal/notify"
+	"github.com/route66traffic66-star/logbell/internal/portmon"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/store"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // snmpAlert returns the outlet for alerts of the SNMP port monitor. Each one is also recorded as a

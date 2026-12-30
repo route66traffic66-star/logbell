@@ -8,9 +8,9 @@ import (
 	"net"
 	"sync"
 
-	"github.com/githubflyideas/logbell/internal/settings"
-	"github.com/githubflyideas/logbell/internal/syslog"
-	"github.com/githubflyideas/logbell/internal/web"
+	"github.com/route66traffic66-star/logbell/internal/settings"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/web"
 )
 
 // receiver owns the ports Syslog arrives on: UDP and TCP on one address, TLS on another. The console can change both

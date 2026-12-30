@@ -30,7 +30,7 @@ import (
 	"golang.org/x/crypto/acme"
 	"golang.org/x/crypto/acme/autocert"
 
-	"github.com/githubflyideas/logbell/internal/settings"
+	"github.com/route66traffic66-star/logbell/internal/settings"
 )
 
 // WebTLSManager manages the web console HTTPS mode, with hot switching on the same port:

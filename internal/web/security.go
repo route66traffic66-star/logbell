@@ -17,8 +17,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/githubflyideas/logbell/internal/auth"
-	"github.com/githubflyideas/logbell/internal/notify"
+	"github.com/route66traffic66-star/logbell/internal/auth"
+	"github.com/route66traffic66-star/logbell/internal/notify"
 )
 
 const cookieName = "logbell_session"

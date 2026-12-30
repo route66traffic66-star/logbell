@@ -31,11 +31,11 @@ To check a download (replace the version and file name):
 # 1. The checksums were signed by this repository's release workflow for a v* tag.
 cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github.com/githubflyideas/logbell/\.github/workflows/release\.yml@refs/tags/v'
+  --certificate-identity-regexp '^https://github.com/route66traffic66-star/logbell/\.github/workflows/release\.yml@refs/tags/v'
 # 2. Your file matches the signed checksums.
 sha256sum --ignore-missing -c SHA256SUMS
 # 3. Optional: the file was built by GitHub Actions from this repository.
-gh attestation verify logbell-vX.Y.Z-linux-amd64 --repo githubflyideas/logbell
+gh attestation verify logbell-vX.Y.Z-linux-amd64 --repo route66traffic66-star/logbell
 ```
 
 Every action in the workflows is pinned to a commit SHA (the gate enforces it), and only the publish job can write to the repository.

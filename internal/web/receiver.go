@@ -1,6 +1,6 @@
 package web
 
-import "github.com/githubflyideas/logbell/internal/settings"
+import "github.com/route66traffic66-star/logbell/internal/settings"
 
 // Receiver opens the ports Syslog arrives on. A change takes effect before the method returns; one that is not possible
 // is refused, and what was in use stays in use.

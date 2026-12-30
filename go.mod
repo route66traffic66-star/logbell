@@ -1,4 +1,4 @@
-module github.com/githubflyideas/logbell
+module github.com/route66traffic66-star/logbell
 
 go 1.26.0
 

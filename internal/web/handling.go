@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/store"
+	"github.com/route66traffic66-star/logbell/internal/store"
 )
 
 // Alert handling API: acknowledgement (ack) and maintenance windows / mutes. Viewing needs viewer, operating needs operator

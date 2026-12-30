@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // IncidentState represents the explicit lifecycle state of a physical incident row.

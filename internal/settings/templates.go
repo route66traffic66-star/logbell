@@ -3,7 +3,7 @@ package settings
 import (
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // Template is one item in the rules page's common-rules list: a ready-made rule plus a plain-language description and a real-format sample log line.

@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/secret"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/secret"
 )
 
 const secretMask = "******"

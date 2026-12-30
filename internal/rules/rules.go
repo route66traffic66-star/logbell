@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/githubflyideas/logbell/internal/kb"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/kb"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // Duration is represented in JSON as a string such as "5m", "30s", or "1h", for easy editing in the web UI.

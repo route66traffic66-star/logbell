@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // Backtest limits: scan at most 100,000 entries, run at most 15 seconds; beyond that, honestly report the result as incomplete instead of pretending it is complete.

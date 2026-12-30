@@ -3,7 +3,7 @@ package portmon
 import (
 	"fmt"
 
-	"github.com/githubflyideas/logbell/internal/secret"
+	"github.com/route66traffic66-star/logbell/internal/secret"
 )
 
 // seal returns devs with every credential encrypted.

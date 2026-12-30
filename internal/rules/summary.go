@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // fieldNames gives plain-language names for condition/grouping fields, kept in sync with the web UI's FIELDS; names not in the table are used as-is.

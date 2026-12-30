@@ -23,8 +23,8 @@ import (
 
 	_ "modernc.org/sqlite" // pure-Go SQLite driver, no CGO needed
 
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 const (

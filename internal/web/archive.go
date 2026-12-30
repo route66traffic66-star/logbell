@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/archive"
+	"github.com/route66traffic66-star/logbell/internal/archive"
 )
 
 // archiveCheck is the check of the archive that is running, or the last one there was. Years of logs take longer to

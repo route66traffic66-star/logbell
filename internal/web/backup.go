@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/auth"
-	"github.com/githubflyideas/logbell/internal/portmon"
-	"github.com/githubflyideas/logbell/internal/rules"
-	"github.com/githubflyideas/logbell/internal/secret"
-	"github.com/githubflyideas/logbell/internal/settings"
-	"github.com/githubflyideas/logbell/internal/store"
+	"github.com/route66traffic66-star/logbell/internal/auth"
+	"github.com/route66traffic66-star/logbell/internal/portmon"
+	"github.com/route66traffic66-star/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/secret"
+	"github.com/route66traffic66-star/logbell/internal/settings"
+	"github.com/route66traffic66-star/logbell/internal/store"
 )
 
 // Input describes the state of one ingestion method, for display on the System page.

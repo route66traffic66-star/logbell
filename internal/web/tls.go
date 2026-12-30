@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/health"
-	"github.com/githubflyideas/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/health"
+	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
 // TLSConfig allows only TLS 1.2+ and forward-secret AEAD suites (per NIST SP 800-52r2 / BSI TR-02102-2).

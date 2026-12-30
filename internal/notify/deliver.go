@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // Retry holds the intervals between retries after a failure (1 + len(Retry) attempts in all). Bots such as DingTalk occasionally rate-limit or time out, and a short-interval retry usually succeeds.

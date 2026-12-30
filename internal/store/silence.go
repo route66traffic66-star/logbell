@@ -6,7 +6,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/githubflyideas/logbell/internal/rules"
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // Source silence notes are opt-in only and off by default: nothing is
