@@ -26,7 +26,7 @@ This file says what Logbell keeps stable from release to release, what it may ch
 
 A stable item is removed only in a minor or major release, never in a patch, and:
 
-1. The release notes name what is removed and what to use instead.
+1. The release notes in `CHANGELOG.md` name what is removed and what to use instead.
 2. Removed API endpoints answer 404 for GET and 405 for write methods, so a script fails loudly instead of silently doing nothing.
 3. Old data for the removed feature is ignored and left in place or cleaned up with a note in the startup log; it is never deleted without that note.
 

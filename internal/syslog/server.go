@@ -239,6 +239,9 @@ func ServeListeners(ctx context.Context, addr string, pc net.PacketConn, ln net.
 // ServeUDP reads UDP Syslog until the socket is closed. A failed read does not end reception:
 // Windows, for one, reports an earlier reply that could not be delivered as an error of the next read.
 func ServeUDP(pc net.PacketConn, p *Pipeline) {
+	if serveUDPBatch(pc, p) {
+		return
+	}
 	buf := make([]byte, 64*1024)
 	var trouble backoff
 	for {
@@ -251,12 +254,15 @@ func ServeUDP(pc net.PacketConn, p *Pipeline) {
 			continue
 		}
 		trouble.reset()
-		src, now := hostOf(raddr), time.Now()
-		// some devices put several logs in one UDP packet (separated by newline or \0)
-		for _, l := range bytes.FieldsFunc(buf[:n], func(r rune) bool { return r == '\n' || r == 0 }) {
-			if l = trimEnd(l); len(l) > 0 {
-				p.Line(l, src, "udp", now, false)
-			}
+		p.datagram(buf[:n], hostOf(raddr), time.Now())
+	}
+}
+
+// datagram hands on one UDP packet: some devices put several logs in one (separated by newline or \0).
+func (p *Pipeline) datagram(b []byte, src string, now time.Time) {
+	for _, l := range bytes.FieldsFunc(b, func(r rune) bool { return r == '\n' || r == 0 }) {
+		if l = trimEnd(l); len(l) > 0 {
+			p.Line(l, src, "udp", now, false)
 		}
 	}
 }

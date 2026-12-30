@@ -8,7 +8,7 @@
 
 Switch and server logs come in, the important lines alert you at once, and every line is archived raw, per device and per day. All setup in the web console (17 languages); no config files, no separate database.
 
-> Status: v3.12.1, not yet accepted on real switches or a production network.
+> Status: v3.12.2, not yet accepted on real switches or a production network. [Changelog](CHANGELOG.md)
 
 ## Run
 
@@ -35,7 +35,7 @@ No rsyslog? Logbell receives Syslog itself (UDP/TCP 514, TLS 6514). Already have
 
 ## More
 
-[Quickstart](docs/quickstart.md) · [Docker and Raspberry Pi](docs/docker.md) · [Languages](docs/LANGUAGES.md) · [Architecture](docs/architecture.md) · [Compatibility](COMPATIBILITY.md) · [Security](SECURITY.md) ·
+[Quickstart](docs/quickstart.md) · [Docker and Raspberry Pi](docs/docker.md) · [Languages](docs/LANGUAGES.md) · [Architecture](docs/architecture.md) · [Compatibility](COMPATIBILITY.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 Inspired by [swatchdog](https://github.com/ToddAtkins/swatchdog), the classic log watcher formerly known as swatch. It did one job, and did it well, for many years. Many of us learned log alerting from it. Thank you.
 
