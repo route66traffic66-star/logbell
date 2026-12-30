@@ -13,7 +13,6 @@ Switch and server logs come in, the important lines alert you at once, and every
 Download from [Releases](https://github.com/route66traffic66-star/logbell/releases), then:
 
 ```bash
-sudo setcap cap_net_bind_service=+ep ./logbell   # allow port 514
 ./logbell
 ```
 
@@ -33,7 +32,7 @@ No rsyslog? Logbell receives Syslog itself (UDP/TCP 514, TLS 6514). Already have
 
 ## More
 
-[Quickstart](docs/quickstart.md) · [Docker and Raspberry Pi](docs/docker.md) · [Languages](docs/LANGUAGES.md) · [Architecture](docs/architecture.md) · [Compatibility](COMPATIBILITY.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+[Quickstart](docs/quickstart.md) · [Docker and Raspberry Pi](docs/docker.md) · [Languages](docs/LANGUAGES.md) · [Architecture](docs/architecture.md) · [Compatibility](COMPATIBILITY.md) · [Security](SECURITY.md)
 
 Inspired by [swatchdog](https://github.com/ToddAtkins/swatchdog), the classic log watcher formerly known as swatch. It did one job, and did it well, for many years. Many of us learned log alerting from it. Thank you.
 
