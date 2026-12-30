@@ -30,6 +30,7 @@ import (
 	"golang.org/x/crypto/acme"
 	"golang.org/x/crypto/acme/autocert"
 
+	"github.com/route66traffic66-star/logbell/internal/fsutil"
 	"github.com/route66traffic66-star/logbell/internal/settings"
 )
 
@@ -636,17 +637,7 @@ func (m *WebTLSManager) CertPEM() []byte {
 
 // writeAtomic writes a temp file then renames it, with permissions set in one go.
 func writeAtomic(path string, data []byte, perm os.FileMode) error {
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, perm); err != nil {
-		return err
-	}
-	if err := os.Chmod(tmp, perm); err != nil { // WriteFile leaves an existing file's mode alone
-		return errors.Join(err, os.Remove(tmp))
-	}
-	if err := os.Rename(tmp, path); err != nil {
-		return errors.Join(err, os.Remove(tmp))
-	}
-	return nil
+	return fsutil.WriteFileAtomic(path, data, perm)
 }
 
 // uploaded returns the certificate and key that were uploaded, if that is what the console uses.

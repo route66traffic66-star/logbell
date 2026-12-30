@@ -26,6 +26,8 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/route66traffic66-star/logbell/internal/fsutil"
 )
 
 // Roles
@@ -714,16 +716,8 @@ func (s *Store) save() error {
 	if err != nil {
 		return err
 	}
-	tmp := s.path + ".tmp"
-	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
-	if err != nil {
-		return err
-	}
-	_, err = f.Write(b)
-	if err := errors.Join(err, f.Sync(), f.Close()); err != nil { // without the sync a power failure can leave an empty file, and nobody could sign in
-		return errors.Join(err, os.Remove(tmp))
-	}
-	return os.Rename(tmp, s.path)
+	// Synced before the rename: without it a power failure can leave an empty file, and nobody could sign in.
+	return fsutil.WriteFileAtomic(s.path, b, 0o600)
 }
 
 // Export returns all accounts (including password hashes) for backup. Administrators only.

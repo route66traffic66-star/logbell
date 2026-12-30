@@ -27,6 +27,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/route66traffic66-star/logbell/internal/fsutil"
 	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
@@ -547,15 +548,7 @@ func (w *Writer) rewriteSums(change map[string]string) error {
 
 // replaceFile writes a small file whole or not at all.
 func replaceFile(p, content string) error {
-	f, err := os.OpenFile(p+".tmp", os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
-	if err != nil {
-		return err
-	}
-	_, err = f.WriteString(content)
-	if err := errors.Join(err, f.Sync(), f.Close()); err != nil {
-		return errors.Join(err, removeIfThere(p+".tmp"))
-	}
-	return os.Rename(p+".tmp", p)
+	return fsutil.WriteFileAtomic(p, []byte(content), 0o600)
 }
 
 func fileSHA256(p string) (string, error) {

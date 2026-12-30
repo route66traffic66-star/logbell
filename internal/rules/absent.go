@@ -21,7 +21,7 @@ func (e *Engine) AbsentChanges() []AbsentState {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	var out []AbsentState
-	for _, id := range e.gone {
+	for id := range e.gone {
 		rule, key, _ := strings.Cut(id, "\x00")
 		out = append(out, AbsentState{Rule: rule, Key: key})
 	}
@@ -57,5 +57,6 @@ func (e *Engine) RestoreAbsent(states []AbsentState, down time.Duration) {
 			continue
 		}
 		e.st[id] = &state{last: a.Last, pause: a.Pause + max(0, down), changed: true, fired: a.Fired, host: a.Host, addr: a.Addr, samples: []sample{{a.Last, a.Line}}}
+		e.touchState(id) // restored groups count against the same cap as live ones
 	}
 }

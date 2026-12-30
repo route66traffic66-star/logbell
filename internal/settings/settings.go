@@ -3,7 +3,6 @@ package settings
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -13,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/route66traffic66-star/logbell/internal/duty"
+	"github.com/route66traffic66-star/logbell/internal/fsutil"
 	"github.com/route66traffic66-star/logbell/internal/notify"
 	"github.com/route66traffic66-star/logbell/internal/rules"
 	"github.com/route66traffic66-star/logbell/internal/secret"
@@ -396,27 +396,7 @@ func (s *Store) save() error {
 	if err != nil {
 		return err
 	}
-	tmp := s.path + ".tmp"
-	return writeFileSync(tmp, s.path, b)
-}
-
-// writeFileSync writes a temp file, fsyncs, and renames; on power loss it is either the old file or the new one.
-func writeFileSync(tmp, path string, b []byte) error {
-	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
-	if err != nil {
-		return err
-	}
-	_, err = f.Write(b)
-	if err == nil {
-		err = f.Sync()
-	}
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		return errors.Join(err, os.Remove(tmp))
-	}
-	return os.Rename(tmp, path)
+	return fsutil.WriteFileAtomic(s.path, b, 0o600)
 }
 
 // Check validates the settings and returns them in the form they are saved. Address and CA format are validated here,

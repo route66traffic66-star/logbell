@@ -14,6 +14,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/route66traffic66-star/logbell/internal/fsutil"
 )
 
 const prefix = "enc:v1:"
@@ -36,14 +38,20 @@ func Load(dir string) (*Box, error) {
 			return nil, err
 		}
 		if _, err := f.Write(key); err != nil {
-			return nil, errors.Join(err, f.Close())
-		}
-		if err := f.Sync(); err != nil {
-			return nil, errors.Join(err, f.Close())
-		}
-		if err := f.Close(); err != nil {
+			_ = f.Close()       // best effort; the write error is what matters
+			_ = os.Remove(path) // a half-written key would make every later start refuse
 			return nil, err
 		}
+		if err := f.Sync(); err != nil {
+			_ = f.Close()       // best effort; the sync error is what matters
+			_ = os.Remove(path) // a half-written key would make every later start refuse
+			return nil, err
+		}
+		if err := f.Close(); err != nil {
+			_ = os.Remove(path) // a half-written key would make every later start refuse
+			return nil, err
+		}
+		_ = fsutil.SyncDir(dir) // best effort: the key file itself is already synced
 	} else if err != nil {
 		return nil, err
 	}

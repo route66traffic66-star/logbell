@@ -15,6 +15,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/route66traffic66-star/logbell/internal/fsutil"
 )
 
 // FileWatchStatus describes the live runtime state of local rsyslog file watching.
@@ -411,15 +413,10 @@ func (t *FileTailer) saveStateIfDirty() {
 	// Run serializes scanning and saving. Keep dirty set until replacement succeeds.
 	t.mu.Unlock()
 	b, err := json.Marshal(cp)
-	tmp := t.statePath + ".tmp"
 	if err == nil {
-		err = os.MkdirAll(filepath.Dir(t.statePath), 0o750)
-	}
-	if err == nil {
-		err = os.WriteFile(tmp, b, 0o600)
-	}
-	if err == nil {
-		err = os.Rename(tmp, t.statePath)
+		// Synced before the rename, so a power failure cannot leave a checkpoint
+		// that claims offsets whose lines were never archived.
+		err = fsutil.WriteFileAtomic(t.statePath, b, 0o600)
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()

@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/route66traffic66-star/logbell/internal/kb"
+	"github.com/route66traffic66-star/logbell/internal/lru"
 	"github.com/route66traffic66-star/logbell/internal/syslog"
 )
 
@@ -377,14 +378,23 @@ type Engine struct {
 	drop  *ruleset          // those of them that drop lines
 	watch *ruleset          // the others
 	st    map[string]*state // rule name + "\x00" + key
-	gone  []string          // states of absent rules that were dropped, for AbsentChanges
+	stLRU *lru.Cache[string, struct{}]
+	gone  map[string]struct{} // states of absent rules that were dropped, for AbsentChanges
 	// OnMatch is called back when a rule matches a log line (for health counting); may be nil. The callback must be fast and non-blocking.
 	OnMatch func(rule string, t time.Time)
 }
 
 func NewEngine() *Engine {
-	return &Engine{st: map[string]*state{}, drop: newRuleset(nil), watch: newRuleset(nil)}
+	return &Engine{st: map[string]*state{}, stLRU: lru.New[string, struct{}](maxEngineStates),
+		drop: newRuleset(nil), watch: newRuleset(nil)}
 }
+
+// maxEngineStates caps the per-group state tracked across all rules, so
+// spoofed or churning group values cannot grow memory without bound. The
+// least recently seen group is dropped first; an absent-rule group dropped
+// this way is reported through gone, or its stored copy would resurrect it
+// on restart.
+const maxEngineStates = 50000
 
 // MaxRules caps the total number of rules. The expressions are looked for together (see ruleset), but every rule still takes some memory and
 // time; without a cap, one bulk import or mistake could drag down ingest throughput.
@@ -478,7 +488,7 @@ func (e *Engine) Load(rs []Rule) error {
 			if !s.last.IsZero() {
 				e.markGone(k)
 			}
-			delete(e.st, k)
+			e.deleteState(k)
 		}
 	}
 	return nil
@@ -486,8 +496,33 @@ func (e *Engine) Load(rs []Rule) error {
 
 // markGone records a dropped absence group for AbsentChanges, once.
 func (e *Engine) markGone(id string) {
-	if !slices.Contains(e.gone, id) {
-		e.gone = append(e.gone, id)
+	if e.gone == nil {
+		e.gone = map[string]struct{}{}
+	}
+	e.gone[id] = struct{}{}
+}
+
+// touchState marks a group most recently seen, evicting the least recently
+// seen group when the cap is reached. Every insertion into e.st goes
+// through here, so the cap also holds for restored absence state.
+func (e *Engine) touchState(id string) {
+	if e.stLRU == nil {
+		e.stLRU = lru.New[string, struct{}](maxEngineStates)
+	}
+	if evictedKey, _, evicted := e.stLRU.Put(id, struct{}{}); evicted {
+		if old := e.st[evictedKey]; old != nil && !old.last.IsZero() {
+			e.markGone(evictedKey)
+		}
+		delete(e.st, evictedKey)
+	}
+}
+
+// deleteState drops a group from the state map and the eviction order
+// together; every removal from e.st goes through here.
+func (e *Engine) deleteState(id string) {
+	delete(e.st, id)
+	if e.stLRU != nil {
+		e.stLRU.Delete(id)
 	}
 }
 
@@ -693,6 +728,7 @@ func (e *Engine) ProcessWithMatches(m syslog.Message) ([]Alert, []syslog.RuleMat
 			s = &state{}
 			e.st[id] = s
 		}
+		e.touchState(id)
 		cut := now.Add(-time.Duration(r.Window))
 		s.hits.prune(cut)
 		if r.RatioPct > 0 {
@@ -867,7 +903,7 @@ func (e *Engine) GC(now time.Time) {
 			// is reported through gone, or the stored copy would resurrect it on restart.
 			if s.fired && now.Sub(s.last) > max(7*24*time.Hour, 2*wait) {
 				e.markGone(k)
-				delete(e.st, k)
+				e.deleteState(k)
 			}
 			continue
 		}
@@ -875,7 +911,7 @@ func (e *Engine) GC(now time.Time) {
 			if !s.last.IsZero() {
 				e.markGone(k)
 			}
-			delete(e.st, k)
+			e.deleteState(k)
 		}
 	}
 }

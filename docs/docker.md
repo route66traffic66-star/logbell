@@ -54,7 +54,7 @@ Every line is written twice, to the archive and to the search database. About 10
 - **Email**: the container has no local mail program. Use the direct SMTP channel.
 - **Log files that rsyslog writes already**: mount their directory, for example `- /var/log/remote:/var/log/remote:ro` under `volumes:`, and enter it under "System → Receive".
 - **Upgrade**: make a backup in the console, get the new sources, and run `docker compose up -d --build` again. The data directory stays as it is, and it is the same one the program uses without Docker, so you can change from one to the other. Do not run both on it at the same time.
-- **Version**: `LOGBELL_VERSION=v3.12.2 docker compose build` gives the image the version that the console shows. Without it the console says "docker".
+- **Version**: `LOGBELL_VERSION=v3.12.3 docker compose build` gives the image the version that the console shows. Without it the console says "docker".
 
 ## Not yet verified
 

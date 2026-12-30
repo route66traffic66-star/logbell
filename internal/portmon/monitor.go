@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/route66traffic66-star/logbell/internal/fsutil"
 	"github.com/route66traffic66-star/logbell/internal/rules"
 	"github.com/route66traffic66-star/logbell/internal/secret"
 )
@@ -490,26 +491,7 @@ func (m *Monitor) write(devs []DeviceConfig) error {
 	if err != nil {
 		return err
 	}
-	tmp := m.path + ".tmp"
-	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
-	if err != nil {
-		return err
-	}
-	if _, err := f.Write(b); err != nil {
-		_ = f.Close()      // best effort; the write error is what matters
-		_ = os.Remove(tmp) // best-effort cleanup of the temp file on save failure
-		return err
-	}
-	if err := f.Sync(); err != nil {
-		_ = f.Close()      // best effort; the sync error is what matters
-		_ = os.Remove(tmp) // best-effort cleanup of the temp file on save failure
-		return err
-	}
-	if err := f.Close(); err != nil {
-		_ = os.Remove(tmp) // best-effort cleanup of the temp file on save failure
-		return err
-	}
-	return os.Rename(tmp, m.path)
+	return fsutil.WriteFileAtomic(m.path, b, 0o600)
 }
 
 // Save replaces the configuration atomically while preserving existing secrets when masked/blank.
