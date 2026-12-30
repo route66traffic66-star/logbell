@@ -1388,6 +1388,11 @@ func evalLink(d DeviceConfig, rule PortRule, info PortInfo, pr *portRuntime, now
 	}
 	if pr.downRun == 0 {
 		pr.downFrom = before
+		if pr.downFrom.IsZero() {
+			// The first reading of this port, and it is already down: there is no earlier
+			// reading with the link up, so the down time starts with this reading.
+			pr.downFrom = now
+		}
 	}
 	pr.downRun++
 	pr.upRun = 0

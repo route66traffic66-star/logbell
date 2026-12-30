@@ -129,4 +129,11 @@ func (d DeviceConfig) failed(dr *deviceRuntime, now time.Time) bool {
 }
 
 // lasted says how long something was observed before it was reported.
-func lasted(from, now time.Time) string { return fmt.Sprintf("%ds", int(now.Sub(from).Seconds())) }
+func lasted(from, now time.Time) string {
+	// No start, or a start after now: nothing was observed to last, and subtracting the zero time would
+	// overflow to the largest duration (about 292 years).
+	if from.IsZero() || from.After(now) {
+		return "0s"
+	}
+	return fmt.Sprintf("%ds", int(now.Sub(from).Seconds()))
+}

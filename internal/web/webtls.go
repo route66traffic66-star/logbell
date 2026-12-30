@@ -369,9 +369,10 @@ func (m *WebTLSManager) sniff(conn net.Conn) (net.Conn, bool) {
 		// Plain mode receiving an HTTPS request: answer with a plain-text explanation (browsers show a connection error,
 		// but curl/logs show the reason) instead of silently hanging up.
 		_ = conn.SetWriteDeadline(time.Now().Add(5 * time.Second)) // best effort: the connection is closed right after
-		_, _ = io.WriteString(conn,                                // best-effort explanation before hanging up "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n"+
-			"Logbell currently serves HTTP only (HTTPS is disabled). Use an http:// address, or re-enable HTTPS on the System page.\r\n")
-		_ = conn.Close() // the request was answered or never arrived; nothing is pending
+		hint := "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n" +
+			"Logbell currently serves HTTP only (HTTPS is disabled). Use an http:// address, or re-enable HTTPS on the System page.\r\n"
+		_, _ = io.WriteString(conn, hint) // best-effort explanation before hanging up; the connection is closed right after
+		_ = conn.Close()                  // the request was answered or never arrived; nothing is pending
 		return nil, true
 	case cur.Mode == "off":
 		if err := conn.SetReadDeadline(time.Time{}); err != nil {
