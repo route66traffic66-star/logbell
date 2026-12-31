@@ -50,6 +50,7 @@ type RuleMatch struct {
 	PushStatus string    `json:"push_status,omitempty"` // pushed / cooldown / threshold / shadow / muted / acked / no_channel / absent_reset / suppressed; "pending" is transient until the caller resolves the push outcome
 	PushDetail string    `json:"push_detail,omitempty"` // why it was or was not pushed
 	Key        string    `json:"-"`                     // of a match that is cooling down: what the rule groups it under
+	QuietSince time.Time `json:"-"`                     // when the alert that started that cooldown fired
 	QuietUntil time.Time `json:"-"`                     // when that cooldown ends; zero for rules that count or compare
 	Fault      string    `json:"-"`                     // a fault this line ends: the log an "expected but absent" rule was waiting for
 }

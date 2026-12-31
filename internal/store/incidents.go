@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS incidents (
 	faults           TEXT    NOT NULL DEFAULT '', -- what is still down, one per line; see unknownFault
 	resolved_by      TEXT    NOT NULL DEFAULT '', -- one of the ResolvedBy constants or a user name
 	held             INTEGER NOT NULL DEFAULT 0,  -- 1 = nobody was told: a maintenance window or a cooldown held every notification so far
-	quiet_until_ms   INTEGER NOT NULL DEFAULT 0   -- held by a cooldown: when that ends
+	quiet_until_ms   INTEGER NOT NULL DEFAULT 0,  -- held by a cooldown: when that ends
+	down_since_ms    INTEGER NOT NULL DEFAULT 0   -- taken up again within a cooldown: when it went down again; 0 = first_seen_ms
 );
 -- Guarantee at most one active (firing or acked) incident per (rule, group_key).
 CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_active_key
@@ -68,6 +69,7 @@ var incidentColumns = []string{
 	`ALTER TABLE incidents ADD COLUMN resolved_by TEXT NOT NULL DEFAULT ''`,
 	`ALTER TABLE incidents ADD COLUMN held INTEGER NOT NULL DEFAULT 0`,
 	`ALTER TABLE incidents ADD COLUMN quiet_until_ms INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE incidents ADD COLUMN down_since_ms INTEGER NOT NULL DEFAULT 0`,
 }
 
 // How an incident ended, when nobody closed it by hand.
@@ -81,7 +83,7 @@ const (
 const incidentFields = `id, rule, group_key, host, addr, severity, state, version,
 	first_seen_ms, last_seen_ms, occurrence_count, suppressed_count, flap_count,
 	acked_by, ack_comment, acked_at_ms, silence_until_ms, ack_permanent,
-	resolved_at_ms, summary, merged, source, faults, resolved_by, held, quiet_until_ms`
+	resolved_at_ms, summary, merged, source, faults, resolved_by, held, quiet_until_ms, down_since_ms`
 
 // Incident is a first-class stateful alert entity stored in the incidents table.
 // Raw log samples stay in alerts/logs (never duplicated here).
@@ -117,6 +119,16 @@ type Incident struct {
 
 	faults     string
 	quietUntil time.Time // see quiet_until_ms
+	downSince  time.Time // see down_since_ms
+}
+
+// DownSince is when what the incident is about went down the last time. A port that flaps within its rule's cooldown is
+// one incident, which began earlier.
+func (in *Incident) DownSince() time.Time {
+	if in.downSince.IsZero() {
+		return in.FirstSeen
+	}
+	return in.downSince
 }
 
 // IncidentStats summarizes active and recent incident health.
@@ -202,7 +214,7 @@ func (s *Store) syncIncidentOnAlert(a *rules.Alert, silenced bool) (orphanRecove
 		}
 		resolvedMs := max(atMs, ms(cur.LastSeen))
 		if a.Lasted == 0 {
-			a.Lasted = unms(resolvedMs).Sub(cur.FirstSeen).Round(time.Second)
+			a.Lasted = unms(resolvedMs).Sub(cur.DownSince()).Round(time.Second)
 		}
 		_, err = tx.Exec(`
 			UPDATE incidents
@@ -232,6 +244,19 @@ func (s *Store) syncIncidentOnAlert(a *rules.Alert, silenced bool) (orphanRecove
 		quietMs := int64(0)
 		if !a.QuietUntil.IsZero() {
 			quietMs = ms(a.QuietUntil)
+			id, err := reopenTx(tx, a, rule, key, sev, summary, faults, state, atMs, quietMs)
+			if err != nil {
+				s.note("incident reopen", err)
+				return false
+			}
+			if id > 0 {
+				if err := tx.Commit(); err != nil {
+					s.note("incident reopen commit", err)
+					return false
+				}
+				s.rememberFaults(id, faults)
+				return false
+			}
 		}
 		res, err := tx.Exec(`
 			INSERT INTO incidents (
@@ -328,6 +353,40 @@ func (s *Store) syncIncidentOnAlert(a *rules.Alert, silenced bool) (orphanRecove
 	}
 	s.rememberFaults(cur.ID, faults)
 	return false
+}
+
+// reopenTx takes up the incident of a fault that came back within its rule's cooldown, so that a port that flaps is one
+// incident and not one for every time it went down. It returns 0 when there is none to take up: the last one was not
+// ended by a recovery, but closed by hand, or it is from before the alert that started the cooldown.
+func reopenTx(tx *sql.Tx, a *rules.Alert, rule, key, sev, summary, faults string, state IncidentState, atMs, quietMs int64) (int64, error) {
+	var id, endedMs int64
+	var by string
+	err := tx.QueryRow(`SELECT id, resolved_at_ms, resolved_by FROM incidents WHERE rule = ? AND group_key = ? ORDER BY id DESC LIMIT 1`, rule, key).
+		Scan(&id, &endedMs, &by)
+	if errors.Is(err, sql.ErrNoRows) || err == nil && (by != ResolvedByRecovery || endedMs < ms(a.QuietSince)) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	_, err = tx.Exec(`
+		UPDATE incidents
+		SET state = ?, version = version + 1, last_seen_ms = MAX(last_seen_ms, ?), down_since_ms = ?,
+		    flap_count = flap_count + 1, resolved_at_ms = 0, resolved_by = '', ack_permanent = 0,
+		    host = ?, addr = ?, severity = ?, summary = ?, faults = ?, held = ?, quiet_until_ms = ?
+		WHERE id = ?`,
+		string(state), atMs, atMs, a.Host, a.Addr, sev, summary, faults, a.Muted, quietMs, id,
+	)
+	if err == nil && state == IncidentAcked {
+		_, err = tx.Exec(`
+			UPDATE incidents
+			SET suppressed_count = suppressed_count + 1, acked_by = ?, ack_comment = ?, ack_permanent = ?,
+			    acked_at_ms = CASE acked_at_ms WHEN 0 THEN ? ELSE acked_at_ms END
+			WHERE id = ?`,
+			a.AckedBy, a.AckNote, a.AckPermanent, atMs, id,
+		)
+	}
+	return id, err
 }
 
 func sevRank(sev string) int {
@@ -565,13 +624,13 @@ func scanIncidentRow(sc incidentScanner) (Incident, error) {
 		stateStr                             string
 		firstMs, lastMs, ackMs, silMs, resMs int64
 		permInt, heldInt                     int
-		quietMs                              int64
+		quietMs, downMs                      int64
 	)
 	err := sc.Scan(
 		&in.ID, &in.Rule, &in.Key, &in.Host, &in.Addr, &in.Severity, &stateStr, &in.Version,
 		&firstMs, &lastMs, &in.OccurrenceCount, &in.SuppressedCount, &in.FlapCount,
 		&in.AckedBy, &in.AckComment, &ackMs, &silMs, &permInt,
-		&resMs, &in.Summary, &in.Merged, &in.Source, &in.faults, &in.ResolvedBy, &heldInt, &quietMs,
+		&resMs, &in.Summary, &in.Merged, &in.Source, &in.faults, &in.ResolvedBy, &heldInt, &quietMs, &downMs,
 	)
 	if err != nil {
 		return Incident{}, err
@@ -595,6 +654,9 @@ func scanIncidentRow(sc incidentScanner) (Incident, error) {
 	in.Held = heldInt != 0
 	if quietMs > 0 {
 		in.quietUntil = unms(quietMs)
+	}
+	if downMs > 0 {
+		in.downSince = unms(downMs)
 	}
 	if resMs > 0 {
 		t := unms(resMs)

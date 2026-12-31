@@ -1,5 +1,9 @@
 package rules
 
+// AffectedLine is the line above the list of targets in the text of a digest: how many there are in all, and which of
+// them follow, one a line.
+const AffectedLine = "Affected (%d total, showing %d-%d):"
+
 // Digest is one notification: the messages to send, more than one when its list is long, and
 // the alerts they stand for.
 type Digest struct {

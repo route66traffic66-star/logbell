@@ -13,10 +13,13 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
 // failure is one undelivered delivery, carrying the service's view on whether to retry.
@@ -191,6 +194,53 @@ func (l limit) fits(s string) bool {
 
 // fit shrinks s to within that channel type's limit.
 func fit(kind, s string) string { return fitTo(textLimits[kind], s) }
+
+// messages returns the texts that bring one alert to a channel. It is one, unless the list of a digest is longer than a
+// message of that channel can be: then it goes on in the next one, so that every target arrives. Anything else that is
+// too long is shortened when it is sent, see fit.
+func messages(kind string, a rules.Alert) []string {
+	l, whole := textLimits[kind], Text(a)
+	if l.fits(whole) {
+		return []string{whole}
+	}
+	lines := strings.Split(a.Text, "\n")
+	var total, from, to int
+	at := slices.IndexFunc(lines, func(s string) bool {
+		n, _ := fmt.Sscanf(s, rules.AffectedLine, &total, &from, &to) // the number of fields says it all
+		return n == 3
+	})
+	if at < 0 || to < from || len(lines)-at-1 < to-from+1 {
+		return []string{whole}
+	}
+	head, list := lines[:at], lines[at+1:at+1+to-from+1]
+	rest := lines[at+1+len(list):] // the logs
+	text := func(body ...string) string {
+		part := a
+		part.Text = strings.Join(slices.Concat(head, body), "\n")
+		return Text(part)
+	}
+	page := func(n int, more ...string) string { // the next n targets
+		return text(slices.Concat([]string{fmt.Sprintf(rules.AffectedLine, total, from, from+n-1)}, list[:n], more)...)
+	}
+	var out []string
+	for len(list) > 0 {
+		n := 1
+		for n < len(list) && l.fits(page(n+1)) {
+			n++
+		}
+		if n == len(list) && len(rest) > 0 {
+			if last := page(n, rest...); l.fits(last) {
+				return append(out, last)
+			}
+		}
+		out = append(out, page(n))
+		from, list = from+n, list[n:]
+	}
+	if len(rest) > 0 {
+		out = append(out, text(rest...))
+	}
+	return out
+}
 
 // fitTo drops whole lines from the end first, then adds a note line; a single overlong line is truncated directly.
 func fitTo(l limit, s string) string {

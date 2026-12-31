@@ -667,7 +667,7 @@ func buildDigestParts(items []*digestItem, ongoing bool, cfg AggregatorConfig) [
 		}
 		if named || manyRules {
 			start, end := p*cfg.PageSize, min((p+1)*cfg.PageSize, len(targets))
-			fmt.Fprintf(&sb, "\nAffected (%d total, showing %d-%d):", len(targets), start+1, end)
+			fmt.Fprintf(&sb, "\n"+rules.AffectedLine, len(targets), start+1, end)
 			for _, t := range targets[start:end] {
 				sb.WriteString("\n- " + t)
 			}

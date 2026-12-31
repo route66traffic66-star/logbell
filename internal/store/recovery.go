@@ -218,8 +218,9 @@ func (s *Store) activeIncidents(where string, args ...any) []Incident {
 	return out
 }
 
-// FaultInCooldown records a fault that a rule matched but does not announce because it did so shortly before. A fault
-// that came back opens an incident, so the console shows it, and AfterMaintenance tells it if it outlasts the cooldown.
+// FaultInCooldown records a fault that a rule matched but does not announce because it did so shortly before. When the
+// incident had ended with a recovery, it goes on, see reopenTx; otherwise a new one opens. So the console shows the
+// fault, and AfterMaintenance tells it if it outlasts the cooldown.
 // One that joins an active incident only keeps it from ending before everything is back.
 func (s *Store) FaultInCooldown(a rules.Alert) {
 	if len(a.Faults) == 0 {
@@ -257,6 +258,11 @@ func (s *Store) AfterMaintenance(now time.Time) []rules.Alert {
 		if now.Before(in.quietUntil) || s.mutedAt(&a, now) {
 			continue
 		}
+		if in.Source == "syslog" && s.RuleNotifies != nil && !s.RuleNotifies(in.Rule) {
+			// The rule has since been deleted, switched off or set to record only.
+			s.execNote("leave an incident of a rule that no longer notifies", `UPDATE incidents SET held = 0 WHERE id = ?`, in.ID)
+			continue
+		}
 		if in.Source == "silence" && !s.silenceNotify(in.Key) {
 			// The operator has since set this source to record-only (or off):
 			// the after-window telling would push what they asked not to push.
@@ -282,7 +288,7 @@ func (s *Store) AfterMaintenance(now time.Time) []rules.Alert {
 		if !in.quietUntil.IsZero() {
 			what = "cooldown of the rule"
 		}
-		a.Text = fmt.Sprintf("%s: still not over after the %s, since %s\n%s", in.Key, what, in.FirstSeen.Format("01-02 15:04"), in.Summary)
+		a.Text = fmt.Sprintf("%s: still not over after the %s, since %s\n%s", in.Key, what, in.DownSince().Format("01-02 15:04"), in.Summary)
 		out = append(out, a)
 	}
 	return out

@@ -148,6 +148,8 @@ type Store struct {
 
 	// Listening is since when logs are received; set once at the start. A source counts as silent only from then on.
 	Listening time.Time
+	// RuleNotifies tells whether a rule still sends notifications; set once at the start. Nil: every rule does.
+	RuleNotifies func(rule string) bool
 
 	healthMu        sync.Mutex
 	flushMu         sync.Mutex // serializes flushHealth, see there

@@ -341,11 +341,16 @@ func (n *Notifier) deliver(t Target, parts []rules.Alert, from int, all []Target
 	var err error
 	var without string // who did not get it, when others did
 	for o.Parts < len(parts) {
-		var missed string
-		if missed, err = n.attempts(t, parts[o.Parts], &o, report, mine); err != nil {
+		for _, text := range messages(t.Type, parts[o.Parts]) {
+			var missed string
+			if missed, err = n.attempts(t, text, parts[o.Parts], &o, report, mine); err != nil {
+				break
+			}
+			without = cmp.Or(without, missed)
+		}
+		if err != nil {
 			break
 		}
-		without = cmp.Or(without, missed)
 		if o.Parts++; o.Parts < len(parts) {
 			o.State, o.Error = Sending, ""
 			report(o)
@@ -366,8 +371,7 @@ func (n *Notifier) deliver(t Target, parts []rules.Alert, from int, all []Target
 // attempts tries to deliver one message until it works or trying again is pointless. A message that part of the
 // recipients got is delivered: only those who may take it another time are tried again, and missed says who is left
 // without it.
-func (n *Notifier) attempts(t Target, a rules.Alert, o *Outcome, report func(Outcome), mine *turn) (missed string, err error) {
-	text := Text(a)
+func (n *Notifier) attempts(t Target, text string, a rules.Alert, o *Outcome, report func(Outcome), mine *turn) (missed string, err error) {
 	to, arrived := t, false
 	var gone []string // why the recipients who will never get it did not
 	for i := 0; ; i++ {

@@ -117,6 +117,7 @@ type Alert struct {
 	Faults       []string        `json:"-"`                       // what went down, see syslog.Message.Down; empty when its return cannot be recognised
 	Msg          *syslog.Message `json:"-"`
 	StoreID      int64           `json:"-"`                      // its number in the store, once it is kept there
+	QuietSince   time.Time       `json:"-"`                      // of a fault that came back within its rule's cooldown: when that began
 	QuietUntil   time.Time       `json:"-"`                      // of a fault that came back within its rule's cooldown: when to tell it if it is still there
 	WindowRetry  bool            `json:"window_retry,omitempty"` // the telling-after-the-window alert: nobody has been told about this incident yet
 }
@@ -782,7 +783,7 @@ func (e *Engine) ProcessWithMatches(m syslog.Message) ([]Alert, []syslog.RuleMat
 			rm.PushStatus = "cooldown"
 			rm.PushDetail = fmt.Sprintf("cooling down (%s left, not pushed again)", rem)
 			if r.Count <= 1 && r.RatioPct == 0 {
-				rm.Key, rm.QuietUntil = k, s.lastAlert.Add(time.Duration(r.Cooldown))
+				rm.Key, rm.QuietSince, rm.QuietUntil = k, s.lastAlert, s.lastAlert.Add(time.Duration(r.Cooldown))
 			}
 			details = append(details, rm)
 			continue
@@ -839,6 +840,13 @@ func (e *Engine) Told(rule, key string, now time.Time) {
 	if s := e.st[rule+"\x00"+key]; s != nil {
 		s.lastAlert = now
 	}
+}
+
+// Notifies reports whether a rule is there, switched on and meant to send notifications. Incidents keep its name trimmed.
+func (e *Engine) Notifies(rule string) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return slices.ContainsFunc(e.rules, func(r *Rule) bool { return strings.TrimSpace(r.Name) == rule && r.Mode == "" })
 }
 
 // CheckAbsent checks "should have appeared but did not" rules: a seen group that has not matched again for longer than absent alerts once; the next hit restarts the timer.

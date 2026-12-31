@@ -457,6 +457,7 @@ func run(ctx context.Context, args []string, out io.Writer, ready func(webAddr s
 	}
 	eng := rules.NewEngine()
 	eng.OnMatch = st.RecordMatch
+	st.RuleNotifies = eng.Notifies
 	st.SyncRules(cfg.Get().Rules, time.Now())
 	if err := eng.Load(cfg.Get().Rules); err != nil {
 		return fmt.Errorf("invalid rule: %w", err)
@@ -836,7 +837,7 @@ func newHandlerWithPush(st *store.Store, arch *archive.Writer, eng *rules.Engine
 		for _, x := range matches {
 			if x.Mode == "" && !x.QuietUntil.IsZero() {
 				st.FaultInCooldown(rules.Alert{Time: m.Received, Rule: x.Rule, Key: x.Key, Count: 1, Level: m.Level, Severity: x.Severity,
-					Source: "syslog", Host: m.Host, Addr: m.Source, Message: m.Raw, Faults: m.Down(), QuietUntil: x.QuietUntil})
+					Source: "syslog", Host: m.Host, Addr: m.Source, Message: m.Raw, Faults: m.Down(), QuietSince: x.QuietSince, QuietUntil: x.QuietUntil})
 			}
 		}
 		back := m.Up()
@@ -846,7 +847,7 @@ func newHandlerWithPush(st *store.Store, arch *archive.Writer, eng *rules.Engine
 			}
 		}
 		for _, in := range st.Recover(back, m.Received) {
-			if a, ok := eng.Recovery(in.Rule, in.Key, in.Host, in.Addr, in.FirstSeen, &m); ok && !in.Silenced {
+			if a, ok := eng.Recovery(in.Rule, in.Key, in.Host, in.Addr, in.DownSince(), &m); ok && !in.Silenced {
 				submitMu.Lock()
 				smart.Submit(a)
 				submitMu.Unlock()

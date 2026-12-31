@@ -402,7 +402,9 @@ var Catalog = []Event{
 	{ID: "ids_attack", Group: "Security gateways / VPN / load balancing", Name: "IDS / IPS intrusion detected or blocked",
 		Hint:     "IDS, IPS or WAF reports exploitation, injection, scanning or a blocked attack",
 		Keywords: "(ids|ips|intrusion|waf|threat|exploit|sql injection|xss) + (alert|detect|block|drop|attack|critical|high)",
-		match:    text(rx(`((^|[^a-z])(ids|ips|waf)([^a-z]|$)|intrusion|threat|exploit|sql.?injection|xss|command.?injection|vulnerability).*(alert|detect|block|drop|attack|critical|high)|^atk atk_`))},
+		// The short names count only as words of their own, or IPSG and IPsec would be intrusions; the letters allowed in
+		// front are for host, network and wireless ones, such as the module WIPS of H3C.
+		match: text(rx(`((^|[^a-z])([hnw]?(ids|ips)|waf)([^a-z]|$)|intrusion|threat|exploit|sql.?injection|xss|command.?injection|vulnerability).*(alert|detect|block|drop|attack|critical|high)|^atk atk_`))},
 	{ID: "ddos_flood", Group: "Security gateways / VPN / load balancing", Name: "DDoS or flood attack and mitigation",
 		Hint:     "SYN/UDP/HTTP flood detected, or blackhole or scrubbing triggered",
 		Keywords: "(ddos|syn flood|udp flood|icmp flood|http flood|traffic clean|blackhole) + (attack|detect|trigger|mitigat)",
