@@ -1,6 +1,7 @@
 package store
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -217,7 +218,35 @@ func (s *Store) activeIncidents(where string, args ...any) []Incident {
 	return out
 }
 
-// AfterMaintenance returns an alert for every incident that began in a maintenance window that is over by now and is
+// FaultInCooldown records a fault that a rule matched but does not announce because it did so shortly before. A fault
+// that came back opens an incident, so the console shows it, and AfterMaintenance tells it if it outlasts the cooldown.
+// One that joins an active incident only keeps it from ending before everything is back.
+func (s *Store) FaultInCooldown(a rules.Alert) {
+	if len(a.Faults) == 0 {
+		return // nothing would ever say that it is over
+	}
+	rule, key := strings.TrimSpace(a.Rule), strings.TrimSpace(a.Key)
+	s.incMu.Lock()
+	open := s.activeIncidents(`rule = ? AND group_key = ?`, rule, key)
+	for _, in := range open {
+		if faults := addFaults(cmp.Or(in.faults, unknownFault), a.Faults); faults != in.faults {
+			s.execNote("add a fault to an incident", `UPDATE incidents SET faults = ?, version = version + 1 WHERE id = ?`, faults, in.ID)
+			s.rememberFaults(in.ID, faults)
+		}
+	}
+	s.incMu.Unlock()
+	if len(open) > 0 {
+		return
+	}
+	a.Muted = true
+	ack, silenced := s.ackFor(rule, key, a.Time)
+	if silenced {
+		a.AckedBy, a.AckNote, a.AckPermanent = ack.AckedBy, ack.Comment, ack.Permanent
+	}
+	s.syncIncidentOnAlert(&a, silenced)
+}
+
+// AfterMaintenance returns an alert for every incident that began in a maintenance window or a rule's cooldown that is over by now and is
 // itself not: nobody was told about it. An incident no log can end, such as a restart, is told only when it is critical;
 // for the rest it stays with what the console shows.
 func (s *Store) AfterMaintenance(now time.Time) []rules.Alert {
@@ -225,7 +254,7 @@ func (s *Store) AfterMaintenance(now time.Time) []rules.Alert {
 	for _, in := range s.activeIncidents(`state = 'firing' AND held = 1 ORDER BY first_seen_ms`) {
 		a := rules.Alert{Time: now, Rule: in.Rule, Key: in.Key, Count: int(in.OccurrenceCount), Window: "-", Level: in.Severity, Severity: in.Severity,
 			Source: in.Source, Host: in.Host, Addr: in.Addr, Merged: in.Merged, Message: in.Summary, WindowRetry: true}
-		if s.mutedAt(&a, now) {
+		if now.Before(in.quietUntil) || s.mutedAt(&a, now) {
 			continue
 		}
 		if in.Source == "silence" && !s.silenceNotify(in.Key) {
@@ -249,7 +278,11 @@ func (s *Store) AfterMaintenance(now time.Time) []rules.Alert {
 				}
 			}
 		}
-		a.Text = fmt.Sprintf("%s: still not over after the maintenance window, since %s\n%s", in.Key, in.FirstSeen.Format("01-02 15:04"), in.Summary)
+		what := "maintenance window"
+		if !in.quietUntil.IsZero() {
+			what = "cooldown of the rule"
+		}
+		a.Text = fmt.Sprintf("%s: still not over after the %s, since %s\n%s", in.Key, what, in.FirstSeen.Format("01-02 15:04"), in.Summary)
 		out = append(out, a)
 	}
 	return out

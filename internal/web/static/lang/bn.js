@@ -447,6 +447,7 @@ LB_PACK("bn",{
 "Never send this kind again":"এই ধরন আর কখনো পাঠাবেন না",
 "No enabled alert rule matched":"কোনো সক্রিয় সতর্কতা নিয়ম মেলেনি",
 "Click to sort":"সাজাতে ক্লিক করুন",
+"What acknowledging does":"স্বীকার করলে কী হয়",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"স্বীকার ডিফল্টভাবে একই ঘটনার (একই নিয়ম ও কী) সব বর্তমান সতর্কতা নীরবতা ছাড়াই মুছে দেয়; পরের ট্রিগার জানাতে থাকে। আপনি নীরবতার মেয়াদ বেছে নিতে, ব্যাচে স্বীকার করতে কয়েকটি সতর্কতা চিহ্নিত করতে, বা হাতে বাতিল না করা পর্যন্ত স্থায়ীভাবে আটকে রাখতে “এই ধরন আর কখনো পাঠাবেন না” বেছে নিতে পারেন। রক্ষণাবেক্ষণের সময়ে সতর্কতা রেকর্ড হয় কিন্তু পাঠানো হয় না।",
 "Deleted":"মোছা হয়েছে",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"সোর্সের নীরবতা শনাক্তকরণ শুরুতে বন্ধ থাকে এবং নিজে থেকে চালু হয় না। কোনো সোর্সের জন্য সময় বেছে নিলে, সেই সময়ে লগ না এলে কনসোলে একটি তথ্য নোট লেখা হয়, ফিরে এলেও হয়। দুটোই নোটিফিকেশন চ্যানেলে পাঠাতে “জানান” টিক দিন।",

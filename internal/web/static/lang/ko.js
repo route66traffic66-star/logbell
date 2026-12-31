@@ -447,6 +447,7 @@ LB_PACK("ko",{
 "Never send this kind again":"이 유형은 다시 보내지 않음",
 "No enabled alert rule matched":"일치하는 활성 경보 규칙이 없음",
 "Click to sort":"클릭하여 정렬",
+"What acknowledging does":"확인하면 어떻게 되나요",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"확인은 기본적으로 같은 이벤트(같은 규칙과 키)의 현재 알림을 모두 지우며 음소거하지 않습니다. 이후 발생도 계속 통지됩니다. 음소거 시간을 선택하거나, 여러 알림을 선택해 일괄 확인하거나, “이 종류는 다시 보내지 않기”를 선택해 수동 취소까지 영구히 보류할 수 있습니다. 유지보수 기간 안에서는 알림이 기록만 되고 전송되지 않습니다.",
 "Deleted":"삭제됨",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"소스 무응답 감지는 기본적으로 꺼져 있으며 저절로 켜지지 않습니다. 소스에 시간을 정하면 그 시간 동안 로그가 없을 때 콘솔에 정보로 기록하고, 다시 들어올 때도 기록합니다. “알림”을 선택하면 둘 다 알림 채널로도 보냅니다.",

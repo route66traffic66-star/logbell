@@ -41,15 +41,17 @@ const InputSNMP = "snmp"
 // RuleMatch records one alert rule a log line matched, the keywords that
 // matched, and whether the hit was pushed as a notification.
 type RuleMatch struct {
-	Index      int      `json:"index"`                 // 1-based rule number in the configured list
-	Rule       string   `json:"rule"`                  // rule name
-	Mode       string   `json:"mode,omitempty"`        // "" normal / "shadow" shadow / "drop" dropped
-	Disabled   bool     `json:"disabled,omitempty"`    // preview only: rule is disabled, so a real log would not fire it
-	Severity   string   `json:"severity,omitempty"`    // critical / warning / info
-	Keywords   []string `json:"keywords,omitempty"`    // fragments of this line that matched (for highlighting)
-	PushStatus string   `json:"push_status,omitempty"` // pushed / cooldown / threshold / shadow / muted / acked / no_channel / absent_reset / suppressed; "pending" is transient until the caller resolves the push outcome
-	PushDetail string   `json:"push_detail,omitempty"` // why it was or was not pushed
-	Fault      string   `json:"-"`                     // a fault this line ends: the log an "expected but absent" rule was waiting for
+	Index      int       `json:"index"`                 // 1-based rule number in the configured list
+	Rule       string    `json:"rule"`                  // rule name
+	Mode       string    `json:"mode,omitempty"`        // "" normal / "shadow" shadow / "drop" dropped
+	Disabled   bool      `json:"disabled,omitempty"`    // preview only: rule is disabled, so a real log would not fire it
+	Severity   string    `json:"severity,omitempty"`    // critical / warning / info
+	Keywords   []string  `json:"keywords,omitempty"`    // fragments of this line that matched (for highlighting)
+	PushStatus string    `json:"push_status,omitempty"` // pushed / cooldown / threshold / shadow / muted / acked / no_channel / absent_reset / suppressed; "pending" is transient until the caller resolves the push outcome
+	PushDetail string    `json:"push_detail,omitempty"` // why it was or was not pushed
+	Key        string    `json:"-"`                     // of a match that is cooling down: what the rule groups it under
+	QuietUntil time.Time `json:"-"`                     // when that cooldown ends; zero for rules that count or compare
+	Fault      string    `json:"-"`                     // a fault this line ends: the log an "expected but absent" rule was waiting for
 }
 
 // A log can hold line breaks, such as a stack trace in one TCP frame, so the last group takes them in: (?s).
@@ -57,11 +59,14 @@ var (
 	rePri  = regexp.MustCompile(`^<(\d{1,3})>`)
 	re5424 = regexp.MustCompile(`(?s)^1 (\S+) (\S+) (\S+) (\S+) (\S+) (-|(?:\[(?:[^\]\\]|\\.)*\])+) ?(.*)$`)
 	// RFC3164 and common variants: the time may carry a year (before or after), milliseconds, a timezone
-	re3164 = regexp.MustCompile(`(?s)^\*?([A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?(?: \d{4})?)(?: (?:UTC|GMT|CST|CET|CEST|EST|EDT|PST|PDT|JST|KST|BJT|HKT|SGT|IST|MSK)(?:[+-]\d{1,2}(?::?\d\d)?)?)?:? (\S+) (.*)$`)
+	// (a name, or Huawei's "+08:00" right after the time) and Huawei's daylight saving mark
+	re3164 = regexp.MustCompile(`(?s)^\*?([A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?(?: \d{4})?)([+-]\d\d:\d\d)?(?: DST)?(?: (?:UTC|GMT|CST|CET|CEST|EST|EDT|PST|PDT|JST|KST|BJT|HKT|SGT|IST|MSK)(?:[+-]\d{1,2}(?::?\d\d)?)?)?:? (\S+) (.*)$`)
 	// ISO time header as used by rsyslog etc.: 2026-12-04T10:00:00+08:00 host msg
 	reISO = regexp.MustCompile(`(?s)^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?) (\S+) (.*)$`)
 	// program tag: sshd[123]: / kernel: / Ebra:
-	reTag = regexp.MustCompile(`(?s)^([A-Za-z][\w./-]{0,47})(?:\[(\d+)\])?: (.*)$`)
+	// Cisco with "service sequence-numbers" and "logging origin-id": "45: sw1: Dec 30 23:20:00.123 CST: %LINK-3-UPDOWN: ..."
+	reCiscoLead = regexp.MustCompile(`(?s)^(?:\d+: )?(?:([A-Za-z][\w.-]*|\d{1,3}(?:\.\d{1,3}){3}): )?[*.]?([A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?)(?: [A-Z]{3,4})?: (%[A-Z].*)$`)
+	reTag       = regexp.MustCompile(`(?s)^([A-Za-z][\w./-]{0,47})(?:\[(\d+)\])?: (.*)$`)
 
 	// Cisco style (Cisco, Ruijie, Arista, Maipu, etc.): %FAC-SEV-MNEMONIC: or %FAC-SUB-SEV-MNEMONIC:
 	reCisco = regexp.MustCompile(`(?s)%([A-Z][A-Z0-9_]*)-(?:[A-Z0-9_]+-)?([0-7])-([A-Z0-9_]+)\s*:?\s*(.*)$`)
@@ -190,8 +195,11 @@ func (m *Message) header(rest string, now time.Time) string {
 		return s[7]
 	}
 	if s := re3164.FindStringSubmatch(rest); s != nil {
-		m.Time, m.Known = parse3164Time(s[1], now), true
-		m.Host, rest = hostOrBody(s[2], s[3])
+		m.Time, m.Known = inZone(parse3164Time(s[1], now), s[2]), true
+		m.Host, rest = hostOrBody(s[3], s[4])
+	} else if s := reCiscoLead.FindStringSubmatch(rest); s != nil {
+		m.Time, m.Known = parse3164Time(s[2], now), true
+		m.Host, rest = s[1], s[3]
 	} else if s := reISO.FindStringSubmatch(rest); s != nil {
 		if t, err := time.Parse(time.RFC3339Nano, strings.Replace(fixTZ(s[1]), " ", "T", 1)); err == nil {
 			m.Time = t
@@ -337,6 +345,15 @@ func fixTZ(s string) string { // +0800 -> +08:00
 		return s[:n-2] + ":" + s[n-2:]
 	}
 	return s
+}
+
+// inZone reads the clock time of t in the zone the device wrote after it, such as "+08:00".
+func inZone(t time.Time, zone string) time.Time {
+	z, err := time.Parse("-07:00", zone)
+	if err != nil {
+		return t
+	}
+	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), z.Location())
 }
 
 func parse3164Time(s string, now time.Time) time.Time {

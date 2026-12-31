@@ -117,6 +117,7 @@ type Alert struct {
 	Faults       []string        `json:"-"`                       // what went down, see syslog.Message.Down; empty when its return cannot be recognised
 	Msg          *syslog.Message `json:"-"`
 	StoreID      int64           `json:"-"`                      // its number in the store, once it is kept there
+	QuietUntil   time.Time       `json:"-"`                      // of a fault that came back within its rule's cooldown: when to tell it if it is still there
 	WindowRetry  bool            `json:"window_retry,omitempty"` // the telling-after-the-window alert: nobody has been told about this incident yet
 }
 
@@ -780,6 +781,9 @@ func (e *Engine) ProcessWithMatches(m syslog.Message) ([]Alert, []syslog.RuleMat
 			rem := (time.Duration(r.Cooldown) - now.Sub(s.lastAlert)).Round(time.Second)
 			rm.PushStatus = "cooldown"
 			rm.PushDetail = fmt.Sprintf("cooling down (%s left, not pushed again)", rem)
+			if r.Count <= 1 && r.RatioPct == 0 {
+				rm.Key, rm.QuietUntil = k, s.lastAlert.Add(time.Duration(r.Cooldown))
+			}
 			details = append(details, rm)
 			continue
 		}
@@ -826,6 +830,15 @@ func (e *Engine) ProcessWithMatches(m syslog.Message) ([]Alert, []syslog.RuleMat
 		out = append(out, a)
 	}
 	return out, details
+}
+
+// Told starts the cooldown of a rule again: its incident was announced by something other than a log.
+func (e *Engine) Told(rule, key string, now time.Time) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if s := e.st[rule+"\x00"+key]; s != nil {
+		s.lastAlert = now
+	}
 }
 
 // CheckAbsent checks "should have appeared but did not" rules: a seen group that has not matched again for longer than absent alerts once; the next hit restarts the timer.
@@ -889,7 +902,9 @@ func (e *Engine) GC(now time.Time) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	absent := map[string]time.Duration{}
+	keep := map[string]time.Duration{} // how far back a rule looks, when that is more than a day
 	for _, r := range e.rules {
+		keep[r.Name] = max(keep[r.Name], time.Duration(r.Window), time.Duration(r.Cooldown))
 		if r.Absent > 0 && r.Mode != "drop" {
 			absent[r.Name] = time.Duration(r.Absent)
 		}
@@ -907,7 +922,7 @@ func (e *Engine) GC(now time.Time) {
 			}
 			continue
 		}
-		if s.hits.idle(now, 24*time.Hour) && s.base.idle(now, 24*time.Hour) {
+		if wait := max(24*time.Hour, keep[name]); s.hits.idle(now, wait) && s.base.idle(now, wait) {
 			if !s.last.IsZero() {
 				e.markGone(k)
 			}

@@ -8,8 +8,10 @@ const LANGS={en:"English",zh:"中文",es:"Español",fr:"Français",pt:"Portuguê
  id:"Bahasa Indonesia",vi:"Tiếng Việt",ar:"العربية",hi:"हिन्दी",bn:"বাংলা",ur:"اردو",tr:"Türkçe",th:"ไทย"};
 const HTML_LANG={zh:"zh-CN",pt:"pt-BR"};
 const RTL=["ar","ur"];
-let lang=localStorage.getItem("logbell.lang.manual"); // only a manual choice is remembered; the system language is never followed
-if(!Object.prototype.hasOwnProperty.call(LANGS,lang))lang="en";
+// A language chosen by hand is remembered and wins; without one the console follows the browser's list of preferred languages.
+let lang=localStorage.getItem("logbell.lang.manual");
+if(!Object.prototype.hasOwnProperty.call(LANGS,lang))lang=(navigator.languages||[navigator.language||"en"])
+ .map(l=>l.toLowerCase().split("-")[0]).find(l=>Object.prototype.hasOwnProperty.call(LANGS,l))||"en";
 const PACKS={};
 window.LB_PACK=(code,dict)=>{PACKS[code]=dict};
 // Loaded while the page is still parsing, so the dictionary is ready before the first script that needs it.

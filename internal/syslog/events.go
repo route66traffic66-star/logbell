@@ -174,6 +174,7 @@ var reLinkMonitorDie = rx(`link monitor status.*status="?die"?`)
 
 var (
 	reVPNDown = rx(`(ipsec|\bike\b|isakmp|\bgre\b|tunnel|\bvpn\b).*(\bdown\b|\blost\b|disconnect)|(ipsec|\bike\b|isakmp).*\bsa\b.*(delet|expir|terminat)|(ipsec|\bike\b|isakmp|ikev2).*negotiat.*(fail|abort|error)|negotiation aborted.*\bike\b`)
+	reVPNVrf  = rx(`\bvpn vrf\b`) // Cisco names the routing table of a BGP neighbor this way: "neighbor 10.0.0.2 vpn vrf A Down"
 	reVPNNot  = rx(`\bup\b|establish|capwap|vpn.?(name|instance)|failed to (create|configure|set|delete|enable|disable|add|apply|assign|modify)`)
 )
 
@@ -208,6 +209,9 @@ var reRelayDenied = rx(`relay access denied`)
 
 // reNegated: "is not down", and "link down count 0", which is a number in a report.
 var reNegated = rx(`\b(not|never|no longer) (in )?(down|up)\b|\b(down|up) (count|counter|total)\b`)
+
+// reNoneCounted: "Fan 1 failure count 0", a number in a report that says nothing failed.
+var reNoneCounted = rx(`\b(fail|fault|error)[a-z]* (count|counter|total)[ :=]*0\b`)
 
 func portState(want string) func(*Message, *recognition) bool {
 	return func(m *Message, r *recognition) bool {
@@ -322,7 +326,7 @@ var Catalog = []Event{
 	{ID: "table_full", Group: "Network devices", Name: "Forwarding table full (ARP / MAC / route / TCAM)",
 		Hint:     "ARP, MAC, FIB, routing table or TCAM hardware entries exhausted",
 		Keywords: "(arp|mac|fib|route|routing|tcam|hardware) + (table|resource|entries) + (full|exhaust|exceed|limit)",
-		match:    text(rx(`(arp|mac|fib|route|routing|tcam|hardware).*(table|resource|entries).*(full|exhaust|exceed|limit)|table full, dropping packet|resources? (are )?used up|free resource decreased to or below severe|capacity-\d-utilization_high|mac address table utilization is currently at`))},
+		match:    text(rx(`((^|[^a-z])(arp|fib|tcam)|(^|[^a-z])mac(addr|table|[^a-z]|$)|route|routing|hardware).*(table|resource|entries).*(full|exhaust|exceed|limit)|table full, dropping packet|resources? (are )?used up|free resource decreased to or below severe|capacity-\d-utilization_high|mac address table utilization is currently at`))},
 	{ID: "poe_fault", Group: "Network devices", Name: "PoE power fault",
 		Hint:     "PoE overload or power supply failure",
 		Keywords: "poe + (fault|fail|overload|denied|exceed|insufficient|error) / ilpower + (fault|deny|port_err|imax)",
@@ -375,7 +379,7 @@ var Catalog = []Event{
 			if m.Fields["action"] == "tunnel-down" {
 				return true // Fortinet keeps the direction in the action field; the body is only the msg
 			}
-			return r.has(reVPNDown) && !r.has(reVPNNot)
+			return r.has(reVPNDown) && !r.has(reVPNNot) && !(r.has(reBGP) && r.has(reVPNVrf))
 		}},
 
 	// ---------- Security gateways / VPN / load balancing ----------
@@ -398,7 +402,7 @@ var Catalog = []Event{
 	{ID: "ids_attack", Group: "Security gateways / VPN / load balancing", Name: "IDS / IPS intrusion detected or blocked",
 		Hint:     "IDS, IPS or WAF reports exploitation, injection, scanning or a blocked attack",
 		Keywords: "(ids|ips|intrusion|waf|threat|exploit|sql injection|xss) + (alert|detect|block|drop|attack|critical|high)",
-		match:    text(rx(`(ids|ips|intrusion|waf|threat|exploit|sql.?injection|xss|command.?injection|vulnerability).*(alert|detect|block|drop|attack|critical|high)|^atk atk_`))},
+		match:    text(rx(`((^|[^a-z])(ids|ips|waf)([^a-z]|$)|intrusion|threat|exploit|sql.?injection|xss|command.?injection|vulnerability).*(alert|detect|block|drop|attack|critical|high)|^atk atk_`))},
 	{ID: "ddos_flood", Group: "Security gateways / VPN / load balancing", Name: "DDoS or flood attack and mitigation",
 		Hint:     "SYN/UDP/HTTP flood detected, or blackhole or scrubbing triggered",
 		Keywords: "(ddos|syn flood|udp flood|icmp flood|http flood|traffic clean|blackhole) + (attack|detect|trigger|mitigat)",
@@ -406,7 +410,7 @@ var Catalog = []Event{
 	{ID: "fw_session_full", Group: "Security gateways / VPN / load balancing", Name: "Firewall / NAT session table exceeded",
 		Hint:     "Firewall, NAT pool or connection table full, causing packet loss",
 		Keywords: "(firewall|nat|session|flow) + (table|pool|entries|limit) + (full|exhaust|exceed|drop)",
-		match:    text(rx(`(firewall|nat|session|flow).*(table|pool|entries|limit).*(full|exhaust|exceed|drop)`))},
+		match:    text(rx(`(firewall|(^|[^a-z])(cg|s|d)?nat(pool|[^a-z]|$)|session|(^|[^a-z])(net|traffic)?flow).*(table|pool|entries|limit).*(full|exhaust|exceed|drop)`))},
 
 	// ---------- Device hardware and environment ----------
 	{ID: "reboot", Group: "Device hardware and environment", Name: "Device restart",
@@ -428,7 +432,7 @@ var Catalog = []Event{
 	{ID: "fan_fail", Group: "Device hardware and environment", Name: "Fan failure",
 		Hint:     "Fan stopped, abnormal speed or removed",
 		Keywords: "fan + (fail|fault|abnormal|anomaly|absent|remov|stop|speed low|error)",
-		match:    text(rx(`(^|[^a-z]|sys|cpu|psu|case|chassis)fan[0-9]*\b.*(fail|fault|abnormal|anomaly|absent|remov|stop|speed.*low|error|not rotating)|fan_failed|fanfailed`))},
+		match:    textNot(rx(`(^|[^a-z]|sys|cpu|psu|case|chassis)fan[0-9]*\b.*(fail|fault|abnormal|anomaly|absent|remov|stop|speed.*low|error|not rotating)|fan_failed|fanfailed`), reNoneCounted)},
 	{ID: "power_fail", Group: "Device hardware and environment", Name: "Power supply failure",
 		Hint:     "Power module lost, failed or redundancy lost",
 		Keywords: "dying gasp / power failure / PS_FAIL / (power supply|psu|pwr|power module) + (fail|fault|absent|lost)",

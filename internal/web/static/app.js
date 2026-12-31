@@ -204,7 +204,9 @@ function alertCard(x,i,group){const rec=x.recovered,over=x.recovered_at,members=
   (over?'<span class="tag"><span class="ok">'+LBF('Over since {1}',tt(over))+'</span></span>':'')+ackTag(x)+(x.shadow?'<span class="tag">Shadow (record only, not notified)</span>':'')+(x.no_notify?'<span class="tag">Info (recorded only, not pushed)</span>':'');
  const det=x.details&&x.details.length?`<div class="alert-details"><div class="hint">${LBF('Details {1}',x.details.length)}</div>${x.details.map(d=>'<div>'+esc(d)+'</div>').join('')}</div>`:'';
  const portLink=x.source==='traffic'?`<a class="tag" href="#monitored">${LB.tr('SNMP port poll')} · ${LB.tr('View port')}</a>`:'';
- const who=(x.host&&x.key&&x.key!==x.host?esc(x.key)+' '+alertHost(x.host,''):alertHost(x.key||x.host))+(keys.length>1?' <span class="hint">+'+(keys.length-1)+'</span>':'');
+ // The key begins with the device name; the port or part it is about stands above the device, so that neither is cut short.
+ const obj=!x.host||!x.key||x.key===x.host?'':x.key.startsWith(x.host+' ')?x.key.slice(x.host.length+1):x.key,more=keys.length>1?' <span class="hint">+'+(keys.length-1)+'</span>':'';
+ const who=obj?`<span class="ao">${esc(obj)}${more}</span>${alertHost(x.host,'')}`:alertHost(x.key||x.host)+more;
  const cnt=members.length>1?`<button type="button" class="agrp" data-click="alertOpen" data-arg="${i}" aria-expanded="${open}" aria-label="${esc(LBF('Details {1}',members.length))}" translate="no">×${members.length} ${open?'▴':'▾'}</button>`:
   !SRC[x.source]&&x.count>1?`<span class="acnt">${x.count} / ${esc(x.window)}</span>`:'';
  const can=members.filter(canAckAlert),selable=can.length>0,checked=selable&&can.every(a=>ASEL.has(alertSelKey(a)));

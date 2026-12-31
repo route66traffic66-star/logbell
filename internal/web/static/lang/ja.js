@@ -447,6 +447,7 @@ LB_PACK("ja",{
 "Never send this kind again":"この種類は今後送信しない",
 "No enabled alert rule matched":"有効なアラートルールに一致しませんでした",
 "Click to sort":"クリックで並び替え",
+"What acknowledging does":"確認の効果",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"確認は既定で同じイベント（同じルールとキー）の現在の全アラートを消去し、無音化しません。後続の発生は通常どおり通知します。無音時間の選択、複数選択による一括確認、または「この種類は今後送信しない」で手動解除まで永久に止めることもできます。メンテナンス期間中は記録のみで送信しません。",
 "Deleted":"削除しました",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"送信元の無音検知は初期設定ではオフで、自動でオンになることはありません。送信元ごとに時間を選ぶと、その時間ログが届かないときにコンソールに情報として記録し、復帰したときも記録します。「通知する」にチェックすると、どちらも通知チャネルにも送ります。",

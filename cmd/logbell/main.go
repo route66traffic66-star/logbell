@@ -338,12 +338,17 @@ func (h *housekeeping) run(ctx context.Context) {
 	}
 }
 
+func (h *housekeeping) tellHeld(now time.Time) {
+	for _, a := range h.st.AfterMaintenance(now) {
+		h.eng.Told(a.Rule, a.Key, now) // the rule itself announced nothing: its cooldown starts now
+		h.smart.Submit(a)
+	}
+}
+
 func (h *housekeeping) tick(i int, now time.Time) {
 	h.smart.Tick(now)
-	if i%10 == 3 { // faults that outlasted their maintenance window
-		for _, a := range h.st.AfterMaintenance(now) {
-			h.smart.Submit(a)
-		}
+	if i%10 == 3 { // faults that outlasted their maintenance window or their rule's cooldown
+		h.tellHeld(now)
 	}
 	_ = h.arch.Flush() // Flush counts each failure in the archive stats shown on the health page
 	switch i % 60 {
@@ -826,6 +831,12 @@ func newHandlerWithPush(st *store.Store, arch *archive.Writer, eng *rules.Engine
 					matches[i].PushStatus, matches[i].PushDetail = status, detail
 					break
 				}
+			}
+		}
+		for _, x := range matches {
+			if x.Mode == "" && !x.QuietUntil.IsZero() {
+				st.FaultInCooldown(rules.Alert{Time: m.Received, Rule: x.Rule, Key: x.Key, Count: 1, Level: m.Level, Severity: x.Severity,
+					Source: "syslog", Host: m.Host, Addr: m.Source, Message: m.Raw, Faults: m.Down(), QuietUntil: x.QuietUntil})
 			}
 		}
 		back := m.Up()

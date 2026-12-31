@@ -447,6 +447,7 @@ LB_PACK("th",{
 "Never send this kind again":"ไม่ส่งประเภทนี้อีก",
 "No enabled alert rule matched":"ไม่มีกฎแจ้งเตือนที่เปิดใช้ตรงกัน",
 "Click to sort":"คลิกเพื่อเรียงลำดับ",
+"What acknowledging does":"การรับทราบมีผลอย่างไร",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"การรับทราบโดยค่าเริ่มต้นจะล้างการแจ้งเตือนปัจจุบันทั้งหมดของเหตุการณ์เดียวกัน (กฎและคีย์เดียวกัน) โดยไม่ปิดเสียง การเกิดภายหลังยังแจ้งอยู่ คุณสามารถเลือกระยะปิดเสียง ทำเครื่องหมายหลายรายการเพื่อรับทราบเป็นชุด หรือเลือก “ไม่ส่งประเภทนี้อีก” เพื่อระงับถาวรจนยกเลิกเอง ในช่วงบำรุงรักษา การแจ้งเตือนจะถูกบันทึกแต่ไม่ส่ง",
 "Deleted":"ลบแล้ว",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"การตรวจจับแหล่งที่เงียบปิดอยู่โดยค่าเริ่มต้นและไม่เปิดเอง เมื่อเลือกระยะเวลาให้แหล่งใด หากเกินเวลานั้นโดยไม่มีล็อก จะบันทึกข้อความแจ้งไว้ในคอนโซล และเมื่อกลับมาก็บันทึกเช่นกัน ติ๊ก “แจ้งเตือน” เพื่อส่งทั้งสองไปยังช่องทางแจ้งเตือนด้วย",

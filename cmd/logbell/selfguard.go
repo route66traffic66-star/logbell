@@ -26,18 +26,13 @@ type selfCounters struct {
 // One alert when losses start, nothing more while they continue, and one
 // "recovered" alert after a full check with no new losses.
 type selfGuard struct {
-	prev    selfCounters
-	started bool
-	losing  bool
-	since   selfCounters // counters when the current losses started
+	prev   selfCounters // zero at first, as the counters are at startup, so losses before the first check count
+	losing bool
+	since  selfCounters // counters when the current losses started
 }
 
 // check compares c with the previous call. It returns the alert to raise, if any.
 func (g *selfGuard) check(now time.Time, c selfCounters) *rules.Alert {
-	if !g.started {
-		g.prev, g.started = c, true
-		return nil
-	}
 	prev := g.prev
 	g.prev = c
 	grew := c.KernelDropped > prev.KernelDropped || c.RecvDropped > prev.RecvDropped || c.StoreDropped > prev.StoreDropped ||

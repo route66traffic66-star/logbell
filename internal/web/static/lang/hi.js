@@ -447,6 +447,7 @@ LB_PACK("hi",{
 "Never send this kind again":"इस प्रकार को फिर कभी न भेजें",
 "No enabled alert rule matched":"कोई सक्रिय अलर्ट नियम मेल नहीं खाया",
 "Click to sort":"क्रम के लिए क्लिक करें",
+"What acknowledging does":"पुष्टि करने से क्या होता है",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"स्वीकार डिफ़ॉल्ट रूप से एक ही घटना (एक ही नियम और कुंजी) की सभी वर्तमान चेतावनियाँ बिना मौन के साफ़ करता है; बाद के ट्रिगर सूचना देते रहते हैं। आप मौन अवधि चुन सकते हैं, बैच में स्वीकार करने के लिए कई चेतावनियाँ चिह्नित कर सकते हैं, या हाथ से रद्द करने तक स्थायी रूप से रोकने के लिए “इस प्रकार को फिर कभी न भेजें” चुन सकते हैं। रखरखाव विंडो में चेतावनियाँ दर्ज होती हैं लेकिन भेजी नहीं जातीं।",
 "Deleted":"हटाया गया",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"स्रोत की चुप्पी की पहचान डिफ़ॉल्ट रूप से बंद है और अपने आप चालू नहीं होती। किसी स्रोत के लिए अवधि चुनने पर, उतनी देर लॉग न आने पर कंसोल में सूचना दर्ज होती है, और लौटने पर भी। दोनों को सूचना चैनलों पर भी भेजने के लिए “सूचित करें” चुनें।",

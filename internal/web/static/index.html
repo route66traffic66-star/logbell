@@ -31,7 +31,7 @@
    <button id="aBatchBtn" class="btn-p" style="display:none" data-click="batchAckAlerts">Batch acknowledge</button>
    <span class="grow"></span><span class="hint" id="aMore"></span></div>
   <div id="muteBanner"></div><div class="acards" id="alerts"></div>
-  <p class="hint" style="margin-top:12px">Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.</p></div>
+  <details class="hint" style="margin-top:12px"><summary>What acknowledging does</summary><p>Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.</p></details></div>
  <div class="card span4"><h2>Maintenance windows / muting <span class="tag" id="muteN"></span></h2>
   <div class="toolbar"><select id="m_rule" aria-label="Rule name"><option value="">All rules</option></select><select id="m_host" aria-label="Device / IP"><option value="">All devices</option></select>
    <label>Starts <input type="datetime-local" id="m_from" title="Empty means now"></label>

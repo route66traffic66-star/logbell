@@ -447,6 +447,7 @@ LB_PACK("ur",{
 "Never send this kind again":"یہ قسم دوبارہ کبھی نہ بھیجیں",
 "No enabled alert rule matched":"کوئی فعال انتباہی قاعدہ مطابق نہیں",
 "Click to sort":"ترتیب کے لیے کلک کریں",
+"What acknowledging does":"تصدیق کرنے سے کیا ہوتا ہے",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"تسلیم بطور ڈیفالٹ ایک ہی واقعے (ایک ہی قاعدہ اور کلید) کی تمام موجودہ تنبیہات بغیر خاموشی کے صاف کرتا ہے؛ بعد کے ٹرگر اطلاع دیتے رہتے ہیں۔ آپ خاموشی کی مدت منتخب کر سکتے ہیں، بیچ میں تسلیم کرنے کے لیے کئی تنبیہات نشان زد کر سکتے ہیں، یا دستی منسوخی تک مستقل روکنے کے لیے ”یہ قسم دوبارہ کبھی نہ بھیجیں“ منتخب کر سکتے ہیں۔ دیکھ بھال کی مدت میں تنبیہات درج ہوتی ہیں لیکن بھیجی نہیں جاتیں۔",
 "Deleted":"حذف شدہ",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"ماخذ کی خاموشی کی شناخت پہلے سے بند ہے اور خود کبھی چالو نہیں ہوتی۔ کسی ماخذ کے لیے مدت چننے کے بعد، اتنی دیر لاگ نہ آنے پر کنسول میں معلوماتی نوٹ لکھا جاتا ہے، اور واپسی پر بھی۔ دونوں کو اطلاعی چینلز پر بھی بھیجنے کے لیے “اطلاع دیں” چنیں۔",

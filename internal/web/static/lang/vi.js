@@ -447,6 +447,7 @@ LB_PACK("vi",{
 "Never send this kind again":"Không gửi loại này nữa",
 "No enabled alert rule matched":"Không quy tắc cảnh báo đang bật nào khớp",
 "Click to sort":"Nhấn để sắp xếp",
+"What acknowledging does":"Xác nhận có tác dụng gì",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"Xác nhận mặc định xóa tất cả cảnh báo hiện tại của cùng sự kiện (cùng quy tắc và khóa), không tắt tiếng; lần kích hoạt sau vẫn thông báo. Bạn có thể chọn thời lượng tắt tiếng, đánh dấu nhiều cảnh báo để xác nhận hàng loạt, hoặc chọn “không bao giờ gửi loại này nữa” để giữ vĩnh viễn đến khi hủy thủ công. Trong cửa sổ bảo trì, cảnh báo được ghi lại nhưng không gửi.",
 "Deleted":"Đã xóa",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"Tính năng phát hiện nguồn im lặng mặc định tắt và không bao giờ tự bật. Sau khi chọn thời hạn cho một nguồn, nếu quá hạn mà không có nhật ký thì bảng điều khiển ghi một ghi chú thông tin, và khi nguồn trở lại cũng vậy. Đánh dấu “Thông báo” để gửi cả hai tới các kênh thông báo.",

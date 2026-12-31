@@ -447,6 +447,7 @@ LB_PACK("zh",{
 "Never send this kind again":"此类不再发",
 "No enabled alert rule matched":"未命中任何已启用的告警规则",
 "Click to sort":"点击排序",
+"What acknowledging does":"确认告警的作用",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"确认默认会清除同一事件（相同规则和键）的全部当前告警，不静默，后续照常通知；确认时可手动选静默时长，也可勾选多条批量确认。勾选「此类不再发」后同类告警永久不再推送，直到手动取消确认。维护窗口内仅记录不推送。",
 "Deleted":"已删除",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"来源静默检测默认关闭，不会自动开启。给某个来源选了时长后，超过该时长没收到日志，就在控制台记一条提示，恢复发送时同样记一条。勾上“通知”，这两条也会发到通知渠道。",

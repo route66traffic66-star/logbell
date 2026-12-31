@@ -447,6 +447,7 @@ LB_PACK("ar",{
 "Never send this kind again":"عدم إرسال هذا النوع مجدداً",
 "No enabled alert rule matched":"لم تتطابق أي قاعدة تنبيه مفعّلة",
 "Click to sort":"انقر للفرز",
+"What acknowledging does":"ماذا يفعل الإقرار",
 "Acknowledging clears all current alerts of the same event (same rule and key) by default, with no silence; later firings still notify. You may pick a silence duration, tick several alerts to acknowledge them in batch, or choose “never send this kind again” to hold that kind permanently until manually unacknowledged. Inside a maintenance window alerts are recorded but not pushed.":"يمسح التأكيد افتراضيًا جميع التنبيهات الحالية للحدث نفسه (القاعدة والمفتاح نفسهما) دون كتم؛ وتظل الإطلاقات اللاحقة تُعلم. يمكنك اختيار مدة كتم، أو تحديد عدة تنبيهات لتأكيدها دفعة واحدة، أو اختيار «لا ترسل هذا النوع مرة أخرى أبدًا» لحجبه دائمًا حتى الإلغاء اليدوي. داخل نافذة الصيانة تُسجّل التنبيهات ولا تُرسل.",
 "Deleted":"محذوف",
 "Source silence detection is off by default and never turns itself on. After you pick a duration for a source, exceeding it with no logs records an info note in the console, and so does its return. Tick Notify to have both sent to the notification channels as well.":"كشف صمت المصدر متوقف افتراضيًا ولا يعمل من تلقاء نفسه. بعد اختيار مدة لمصدر ما، يُسجَّل تنبيه معلوماتي في لوحة التحكم إذا مرّت المدة دون سجلات، وكذلك عند عودته. علّم «إشعار» لإرسال الاثنين إلى قنوات الإشعار أيضًا.",

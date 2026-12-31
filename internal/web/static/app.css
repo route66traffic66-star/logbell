@@ -273,7 +273,7 @@ dialog::backdrop{background:var(--scrim)}
 /* Alert cards */
 /* Alerts read as a list: one row each, newest first; a click on the text opens the full text and details. */
 .acards{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);overflow:hidden}
-.acard{display:grid;grid-template-columns:18px 84px minmax(80px,190px) minmax(0,1fr) minmax(50px,150px) auto auto auto;align-items:center;gap:var(--s2);padding:4px 10px;border-left:3px solid var(--faint);min-width:0}
+.acard{display:grid;grid-template-columns:18px 84px minmax(80px,190px) minmax(0,1fr) minmax(90px,190px) auto auto auto;align-items:center;gap:var(--s2);padding:4px 10px;border-left:3px solid var(--faint);min-width:0}
 .acard:nth-child(odd){background:var(--zebra)}
 .acard:hover{background:var(--sel)}
 .acard.s-critical{border-left-color:var(--bad)}.acard.s-warning{border-left-color:var(--warn)}.acard.s-info{border-left-color:var(--info)}.acard.recovered{border-left-color:var(--ok)}
@@ -282,7 +282,7 @@ dialog::backdrop{background:var(--scrim)}
 .acard .ar{font-weight:650;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .acard .am{font-size:var(--f-sm);color:var(--fg);white-space:pre-line;overflow-wrap:anywhere}
 .acard .atags .tag{margin-left:4px}
-.acard .aw{font-size:var(--f-sm);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .aw{font-size:var(--f-sm);color:var(--mut);overflow-wrap:anywhere}.acard .ao{display:block;color:var(--fg)}
 .acard .acnt{font-size:var(--f-xs);color:var(--mut);white-space:nowrap}
 .acard .agrp,.lrow .agrp{min-height:24px;padding:1px 9px;font-size:var(--f-sm);font-weight:700;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}
 .alist{max-height:260px;overflow:auto;margin-top:4px;border-top:1px solid var(--line)}

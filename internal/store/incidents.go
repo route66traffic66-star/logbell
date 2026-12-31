@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS incidents (
 	source           TEXT    NOT NULL DEFAULT '', -- where the alert came from: syslog, smart, snmp, system
 	faults           TEXT    NOT NULL DEFAULT '', -- what is still down, one per line; see unknownFault
 	resolved_by      TEXT    NOT NULL DEFAULT '', -- one of the ResolvedBy constants or a user name
-	held             INTEGER NOT NULL DEFAULT 0   -- 1 = a maintenance window held every notification of it so far
+	held             INTEGER NOT NULL DEFAULT 0,  -- 1 = nobody was told: a maintenance window or a cooldown held every notification so far
+	quiet_until_ms   INTEGER NOT NULL DEFAULT 0   -- held by a cooldown: when that ends
 );
 -- Guarantee at most one active (firing or acked) incident per (rule, group_key).
 CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_active_key
@@ -66,6 +67,7 @@ var incidentColumns = []string{
 	`ALTER TABLE incidents ADD COLUMN faults TEXT NOT NULL DEFAULT ''`,
 	`ALTER TABLE incidents ADD COLUMN resolved_by TEXT NOT NULL DEFAULT ''`,
 	`ALTER TABLE incidents ADD COLUMN held INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE incidents ADD COLUMN quiet_until_ms INTEGER NOT NULL DEFAULT 0`,
 }
 
 // How an incident ended, when nobody closed it by hand.
@@ -79,7 +81,7 @@ const (
 const incidentFields = `id, rule, group_key, host, addr, severity, state, version,
 	first_seen_ms, last_seen_ms, occurrence_count, suppressed_count, flap_count,
 	acked_by, ack_comment, acked_at_ms, silence_until_ms, ack_permanent,
-	resolved_at_ms, summary, merged, source, faults, resolved_by, held`
+	resolved_at_ms, summary, merged, source, faults, resolved_by, held, quiet_until_ms`
 
 // Incident is a first-class stateful alert entity stored in the incidents table.
 // Raw log samples stay in alerts/logs (never duplicated here).
@@ -113,7 +115,8 @@ type Incident struct {
 	Silenced        bool          `json:"-"`                     // whether a silence was in effect when it ended
 	Held            bool          `json:"-"`                     // a maintenance window held every notification of it so far
 
-	faults string
+	faults     string
+	quietUntil time.Time // see quiet_until_ms
 }
 
 // IncidentStats summarizes active and recent incident health.
@@ -226,17 +229,21 @@ func (s *Store) syncIncidentOnAlert(a *rules.Alert, silenced bool) (orphanRecove
 		if silenced {
 			state, ackedMs, suppressed = IncidentAcked, atMs, 1
 		}
+		quietMs := int64(0)
+		if !a.QuietUntil.IsZero() {
+			quietMs = ms(a.QuietUntil)
+		}
 		res, err := tx.Exec(`
 			INSERT INTO incidents (
 				rule, group_key, host, addr, severity, state, version,
 				first_seen_ms, last_seen_ms, occurrence_count, suppressed_count,
 				acked_by, ack_comment, acked_at_ms, ack_permanent,
-				summary, merged, source, faults, held
-			) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				summary, merged, source, faults, held, quiet_until_ms
+			) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			rule, key, a.Host, a.Addr, sev, string(state),
 			atMs, atMs, max(1, a.Count), suppressed,
 			a.AckedBy, a.AckNote, ackedMs, a.AckPermanent,
-			summary, a.Merged, a.Source, faults, a.Muted,
+			summary, a.Merged, a.Source, faults, a.Muted, quietMs,
 		)
 		if err != nil {
 			s.note("incident insert", err)
@@ -558,12 +565,13 @@ func scanIncidentRow(sc incidentScanner) (Incident, error) {
 		stateStr                             string
 		firstMs, lastMs, ackMs, silMs, resMs int64
 		permInt, heldInt                     int
+		quietMs                              int64
 	)
 	err := sc.Scan(
 		&in.ID, &in.Rule, &in.Key, &in.Host, &in.Addr, &in.Severity, &stateStr, &in.Version,
 		&firstMs, &lastMs, &in.OccurrenceCount, &in.SuppressedCount, &in.FlapCount,
 		&in.AckedBy, &in.AckComment, &ackMs, &silMs, &permInt,
-		&resMs, &in.Summary, &in.Merged, &in.Source, &in.faults, &in.ResolvedBy, &heldInt,
+		&resMs, &in.Summary, &in.Merged, &in.Source, &in.faults, &in.ResolvedBy, &heldInt, &quietMs,
 	)
 	if err != nil {
 		return Incident{}, err
@@ -585,6 +593,9 @@ func scanIncidentRow(sc incidentScanner) (Incident, error) {
 	}
 	in.AckPermanent = permInt != 0
 	in.Held = heldInt != 0
+	if quietMs > 0 {
+		in.quietUntil = unms(quietMs)
+	}
 	if resMs > 0 {
 		t := unms(resMs)
 		in.ResolvedAt = &t
