@@ -33,6 +33,17 @@ const (
 	massWindowSec = 60
 )
 
+// Safety caps, set far above any real network so normal use never reaches
+// them: host and port names come from the network, and a flood of invented
+// ones must not grow memory without bound. At the cap, correlation state for
+// new devices (or new ports of a device already at its cap) is simply not
+// kept; alerts themselves are never dropped, and devices already tracked
+// keep their incidents.
+const (
+	maxCorrelateDevs  = 100000
+	maxCorrelatePorts = 4096
+)
+
 // Network and protocol events that get marked with the incident title while an incident is active.
 var networkEvents = map[string]bool{}
 
@@ -77,7 +88,9 @@ func (c *Correlator) dev(addr, name string) *device {
 	d := c.devs[addr]
 	if d == nil {
 		d = &device{reported: map[string]time.Time{}, downs: map[string]portDown{}}
-		c.devs[addr] = d
+		if len(c.devs) < maxCorrelateDevs {
+			c.devs[addr] = d
+		} // else: a throwaway, so this device gets no correlation state
 	}
 	if name != "" {
 		d.name = name
@@ -150,7 +163,9 @@ func (c *Correlator) shutDown(m *syslog.Message) bool {
 		if d.shut == nil {
 			d.shut = map[string]time.Time{}
 		}
-		d.shut[port] = m.Received
+		if _, ok := d.shut[port]; ok || len(d.shut) < maxCorrelatePorts {
+			d.shut[port] = m.Received
+		}
 		return true
 	}
 	d := c.devs[key(m.Source, m.Host)]
@@ -204,6 +219,12 @@ func (c *Correlator) detectPorts(d *device, m *syslog.Message) []rules.Alert {
 	now := m.Received
 	win := time.Duration(massWindowSec) * time.Second
 	canon := syslog.CanonInterface(name)
+	if _, ok := d.downs[canon]; !ok && len(d.downs) >= maxCorrelatePorts {
+		maps.DeleteFunc(d.downs, func(_ string, p portDown) bool { return now.Sub(p.t) > win })
+		if len(d.downs) >= maxCorrelatePorts {
+			return nil // invented port names; the ports already tracked still count
+		}
+	}
 	d.downs[canon] = portDown{t: now, name: name, slot: slotOfCanon(canon)}
 	bySlot := map[string]map[string]string{}
 	all := map[string]string{}
