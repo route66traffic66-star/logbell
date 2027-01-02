@@ -34,9 +34,11 @@ No rsyslog? Logbell receives Syslog itself (UDP/TCP 514, TLS 6514). Already have
 
 Logbell is free, Apache-2.0. Sponsors keep it going.
 
-<p align="center"><img src="docs/sponsor-rack.png" alt="Two sponsor racks, ten empty early-bird slots" width="760"></p>
+<p align="center"><img src="docs/sponsor-rack.png" alt="Two 46U sponsor racks, 22 empty early-bird slots" width="760"></p>
 
 Early-bird slots are open. Your name goes on a slot, in the rack, on this page.
+
+A 4U slot is $576 a year. A 2U slot is $299 a year.
 
 ## More
 
