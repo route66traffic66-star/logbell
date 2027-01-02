@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Translation tables are data, not source code; keep them out of language stats.
+internal/web/static/lang/*.js linguist-detectable=false
