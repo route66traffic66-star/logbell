@@ -30,6 +30,14 @@ No rsyslog? Logbell receives Syslog itself (UDP/TCP 514, TLS 6514). Already have
 - **Store and search** — raw archive in `data/hosts/<device IP>/<date>.log`, kept long-term; 90 days searchable in the console. The console checks the archive against its checksums and downloads the original logs of the days you choose; all settings back up as one encrypted file.
 - **Watches itself** — if it drops logs or disk writes fail, it alerts you through the same channels. Data loss is never hidden.
 
+## Sponsors
+
+Logbell is free, Apache-2.0. Sponsors keep it going.
+
+<p align="center"><img src="docs/sponsor-rack.png" alt="Two sponsor racks, ten empty early-bird slots" width="760"></p>
+
+Early-bird slots are open. Your name goes on a slot, in the rack, on this page.
+
 ## More
 
 [Quickstart](docs/quickstart.md) · [Docker and Raspberry Pi](docs/docker.md) · [Languages](docs/LANGUAGES.md) · [Architecture](docs/architecture.md) · [Compatibility](COMPATIBILITY.md) · [Security](SECURITY.md)
