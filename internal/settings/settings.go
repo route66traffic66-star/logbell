@@ -321,7 +321,9 @@ func Open(dir string) (*Store, error) {
 
 // upgradeRules brings rules saved by an older version up to date, and tells whether that changed the settings.
 func (s *Settings) upgradeRules() bool {
-	changed := renameLegacySeedRules(s.Rules)
+	var dropped bool
+	s.Rules, dropped = dropWithdrawnSevereRule(s.Rules)
+	changed := dropped || renameLegacySeedRules(s.Rules)
 	if !s.RulesSplit {
 		splitSeedRules(s.Rules)
 		s.RulesSplit, changed = true, true

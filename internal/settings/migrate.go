@@ -1,6 +1,8 @@
 package settings
 
 import (
+	"time"
+
 	"github.com/route66traffic66-star/logbell/internal/rules"
 )
 
@@ -93,4 +95,34 @@ func splitSeedRules(rs []rules.Rule) bool {
 		changed = true
 	}
 	return changed
+}
+
+// dropWithdrawnSevereRule removes the severe-keyword seed rule that 3.12.7
+// added to new installations, off by default. The built-in default rules are
+// back to the original set; severe keywords learned later are recommendations
+// only. A copy the user switched on or retuned is theirs and stays.
+func dropWithdrawnSevereRule(rs []rules.Rule) ([]rules.Rule, bool) {
+	out := rs[:0]
+	changed := false
+	for _, r := range rs {
+		if isWithdrawnSevereSeed(r) {
+			changed = true
+			continue
+		}
+		out = append(out, r)
+	}
+	return out, changed
+}
+
+func isWithdrawnSevereSeed(r rules.Rule) bool {
+	return !r.Enabled && r.Mode == "" && r.Severity == "critical" &&
+		r.Name == "Severe keyword in log text (panic / fatal / out of memory)" &&
+		r.Match == `(?i)(kernel panic|panic:|fatal error|fatal:|segmentation fault|segfault|core dumped|out of memory|oom-killer|killed process|watchdog (timeout|reset|expired)|uncorrectable (error|ecc)|machine check exception|hardware error|remounted read-only|read-only file ?system|i/o error|critical error|\[critical\]|level[=": ]+(critical|fatal)\b)` &&
+		r.Exclude == `(?i)no (fatal|critical) errors?|(panic|fatal|critical) (recovered|cleared|resolved)` &&
+		r.Module == "" && r.Mnemonic == "" && r.MaxSeverity == nil &&
+		len(r.Hosts) == 0 && len(r.Events) == 0 && len(r.Conds) == 0 && r.Logic == "" &&
+		(r.Count == 0 || r.Count == 1) && (r.Window == 0 || r.Window == d(5*time.Minute)) &&
+		(r.GroupBy == "" || r.GroupBy == "host") && len(r.GroupFields) == 0 &&
+		r.RatioPct == 0 && len(r.RatioBase) == 0 && r.RatioMin == 0 &&
+		r.Cooldown == d(10*time.Minute) && !r.NotifyUp && r.Absent == 0
 }
