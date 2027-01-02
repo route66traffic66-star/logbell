@@ -122,6 +122,8 @@ Under "Monitor → Log rules", click **New rule**. One window asks four things: 
 
 **Rules as a file**: "Export" on the rules page writes the rules you tick into one file, with the severity you set for each in the table; the rules on this machine stay as they are. "Import" reads such a file and first shows the same table: tick what you want, change severities one by one or for all ticked rules together, and only then is anything saved. A rule of the same name that is already here is replaced only when you tick it, and stays switched on or off as it was. Rules that drop logs or only record are marked in the table.
 
+**Never-seen logs** (off by default): the switch is on the rules page. Each device is listened to for seven days, without any alert from here; after that, a kind of log it has not sent in that time raises one warning. Logs that a rule matches are that rule's, and are not learned. Answer a warning with "Normal" or make a rule of it. What happens even once in the seven days counts as normal, so switch it on in a quiet week. A device that sends more kinds of logs than are kept is forgotten and learns again. Switching it off deletes what was learned. What was learned can be exported to a file and imported on another machine.
+
 The rules page flags rules that have never matched or trigger too often; check it periodically.
 
 

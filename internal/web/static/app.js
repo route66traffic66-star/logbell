@@ -45,6 +45,7 @@ function pushBadge(x){if(!x)return '';
  const[lbl,cls]=PS[x.push_status]||['Matched','ps-shd'],idx=x.index?' #'+x.index:'';
  const tip=esc((x.index?LBF('Rule #{1}',x.index)+' ':'')+LB.tr(x.rule||'')+(x.push_detail?': '+x.push_detail:''));
  return `<span class="ps ${cls}" title="${tip}">${lbl}<span translate="no">${esc(idx)}</span></span>`}
+const isFirst=m=>(m.matches||[]).some(x=>x.rule===UNSEEN),firstTag=on=>on?'<span class="tag first">First seen</span> ':''; // a log that the watch for never-seen logs reported
 const rowBadges=m=>(m.matches&&m.matches.length)?m.matches.map(pushBadge).join(''):'';
 // Highlight matched keywords in the raw log text. Matches are found on the plain text
 // first and each piece is escaped separately, so log content can never inject markup.
@@ -91,7 +92,7 @@ function matchBoxHtml(matches){
   const kws=(x.keywords&&x.keywords.length)?' '+LB.tr('Keywords:')+' '+x.keywords.map(k=>'<mark class="kw-hl">'+esc(k)+'</mark>').join(' '):'';
   const det=x.push_detail?`<span class="hint">· ${esc(x.push_detail)}</span>`:'';
   return `<div class="lmatch-item"><span class="rule-idx">#${esc(x.index||'?')}</span><b>${esc(x.rule)}</b>${modeTag}${pushBadge(x)}${kws}${det}</div>`}).join('')}
-function row(m){HLOGS.set(m.id,m);return `<tr class="hrow${m.light?' light':''}" id="hr${m.id}" data-click="toggleHistLog" data-arg="${m.id}"><td class="nw">${t(m.received)}</td><td class="main">${logHost(m)}</td><td>${lvm(m)}</td><td>${esc([m.module,m.mnemonic].filter(Boolean).join(' / '))}</td><td class="raw">${rowBadges(m)}<span translate="no">${esc(m.message)}</span></td></tr>`}
+function row(m){HLOGS.set(m.id,m);return `<tr class="hrow${m.light?' light':''}" id="hr${m.id}" data-click="toggleHistLog" data-arg="${m.id}"><td class="nw">${t(m.received)}</td><td class="main">${logHost(m)}</td><td>${lvm(m)}</td><td>${esc([m.module,m.mnemonic].filter(Boolean).join(' / '))}</td><td class="raw">${firstTag(isFirst(m))}${rowBadges(m)}<span translate="no">${esc(m.message)}</span></td></tr>`}
 function match(m){const q=$('q').value.toLowerCase(),h=$('host').value,rl=$('log_rule').value;
  return (m.light?7:m.severity)<=+$('sev').value&&(!h||m.host===h||m.source===h)&&(!q||m.raw.toLowerCase().includes(q))&&(!rl||(m.matches||[]).some(x=>x.rule===rl))}
 // ---------- Live page: status overview, alert cards, log stream ----------
@@ -111,12 +112,13 @@ const logKind=m=>(m.module||'')+'/'+(m.mnemonic||'')+'/'+String(m.message).repla
 const ROWS=new Map(),KEPT=50;
 function foldIn(m){const k=$('fold').checked?(m.host||m.source)+'\x00'+m.level+'\x00'+logKind(m):m.id,g=ROWS.get(k)||{older:[],n:0},was=g.m;
  ROWS.delete(k);ROWS.set(k,g); // to the end: it is the newest now
+ g.first=g.first||isFirst(m); // stays in sight when the device says it again
  if(was){g.older.unshift(was);g.older.length=Math.min(g.older.length,KEPT);LOGS.delete(was.id)}
  g.m=m;g.n++;return{g,was}}
 function trimRows(){for(const[k,g]of ROWS){if(ROWS.size<=MAXROWS)break;ROWS.delete(k);LOGS.delete(g.m.id);g.gone=true;const r=$('lr'+g.m.id);if(r)r.remove()}}
-function lrow(m,fresh,g){LOGS.set(m.id,m);
+function lrow(m,fresh,g){LOGS.set(m.id,m);const first=g?g.first:isFirst(m);
  const often=g&&g.n>1?`<button type="button" class="agrp" data-click="logRepeats" data-arg="${m.id}" aria-expanded="false" aria-label="${esc(LBF('Details {1}',g.n))}" translate="no">×${g.n} ▾</button>`:'';
- return `<div class="lrow${fresh?' new':''}${m.light?' light':''}" tabindex="0" id="lr${m.id}" data-click="logRow" data-arg="${m.id}"><span class="t" title="${t(m.received)}">${tt(m.received)}</span><span class="h" translate="no">${logHost(m)}</span><span class="l">${lvm(m)}</span><span class="m" title="${esc([m.module,m.mnemonic].filter(Boolean).join(' / '))}">${esc([m.module,m.mnemonic].filter(Boolean).join(' / '))}</span><span class="x">${often}${rowBadges(m)}<span translate="no">${esc(m.message)}</span></span></div>`}
+ return `<div class="lrow${fresh?' new':''}${m.light?' light':''}${first?' first':''}" tabindex="0" id="lr${m.id}" data-click="logRow" data-arg="${m.id}"><span class="t" title="${t(m.received)}">${tt(m.received)}</span><span class="h" translate="no">${logHost(m)}</span><span class="l">${lvm(m)}</span><span class="m" title="${esc([m.module,m.mnemonic].filter(Boolean).join(' / '))}">${esc([m.module,m.mnemonic].filter(Boolean).join(' / '))}</span><span class="x">${often}${firstTag(first)}${rowBadges(m)}<span translate="no">${esc(m.message)}</span></span></div>`}
 // The earlier lines of a row, opened below it.
 const markRepeats=(b,open)=>{b.setAttribute('aria-expanded',open);b.textContent=b.textContent.slice(0,-1)+(open?'▴':'▾')};
 function closeRepeats(){for(const e of $('logs').querySelectorAll('.lrep'))e.remove();for(const b of $('logs').querySelectorAll('.agrp[aria-expanded=true]'))markRepeats(b,false)}
@@ -193,26 +195,26 @@ const canAckAlert=x=>ME.role!=='viewer'&&isLive(x)&&!x.acked_by;
 // Permanent ack ("never send this kind again") gets its own wording wherever the ack tag shows.
 const ackTag=x=>x.acked_by?'<span class="tag">'+esc(LBF(x.ack_permanent?'Acknowledged (this type muted): {1}':'Acknowledged by {1}',x.acked_by))+(x.ack_comment?' ('+esc(x.ack_comment)+')':'')+'</span>':(x.ack_permanent?'<span class="tag">Never send this kind again</span>':'');
 // One row for what one rule keeps saying about one device, so that the other devices stay in sight. Its ports or objects and every time are behind the count.
-const alertGroupKey=x=>x.rule+'\x00'+(x.host||x.addr||x.key),AOPEN=new Set();let AGROUPS=new Map(); // without a device name the address tells devices apart, not the key with its port
+const alertGroupKey=x=>x.rule+'\x00'+(!isUnseen(x)&&(x.host||x.addr)||x.key),AOPEN=new Set();let AGROUPS=new Map(); // without a device name the address tells devices apart, not the key with its port
 // groupOf gives the alerts of the row that alert i stands for.
 const groupOf=i=>{const x=ALERTS[i];return x?(AGROUPS.get(alertGroupKey(x))||[[x,i]]).map(p=>p[0]):[]};
 const eventKeys=list=>[...new Map(list.map(a=>[a.rule+'\x00'+a.key,a])).values()];
 function alertCard(x,i,group){const rec=x.recovered,over=x.recovered_at,members=group.map(p=>p[0]),keys=eventKeys(members),open=AOPEN.has(alertGroupKey(x));
  const pill=rec?'<span class="sv-ok">Recovered</span>':x.severity?`<span class="sv-${esc(x.severity)}">${SVN[x.severity]||esc(x.severity)}</span>`:lv(x.level);
- const act=ME.role==='viewer'||x.shadow||x.no_notify||rec||over?'':(x.acked_by?`<button data-click="unackAlert" data-arg="${i}">Un-ack</button>`:`<button data-click="ackAlert" data-arg="${i}">Ack</button>`);
+ const act=ME.role==='viewer'||x.shadow||x.no_notify||rec||over?'':(x.acked_by?`<button data-click="unackAlert" data-arg="${i}">Un-ack</button>`:isUnseen(x)?`<button data-click="unNormal" data-arg="${i}">Normal</button> <button data-click="unRule" data-arg="${i}">Make a rule</button>`:`<button data-click="ackAlert" data-arg="${i}">Ack</button>`);
  const tags=(x.merged?`<span class="tag">${LBF('Related incident: {1} (notified separately)',esc(x.merged))}</span>`:'')+(x.muted?'<span class="tag">Muted (maintenance window, not notified)</span>':'')+
   (over?'<span class="tag"><span class="ok">'+LBF('Over since {1}',tt(over))+'</span></span>':'')+ackTag(x)+(x.shadow?'<span class="tag">Shadow (record only, not notified)</span>':'')+(x.no_notify?'<span class="tag">Info (recorded only, not pushed)</span>':'');
  const det=x.details&&x.details.length?`<div class="alert-details"><div class="hint">${LBF('Details {1}',x.details.length)}</div>${x.details.map(d=>'<div>'+esc(d)+'</div>').join('')}</div>`:'';
  const portLink=x.source==='traffic'?`<a class="tag" href="#monitored">${LB.tr('SNMP port poll')} · ${LB.tr('View port')}</a>`:'';
  // The key begins with the device name; the port or part it is about stands above the device, so that neither is cut short.
- const obj=!x.host||!x.key||x.key===x.host?'':x.key.startsWith(x.host+' ')?x.key.slice(x.host.length+1):x.key,more=keys.length>1?' <span class="hint">+'+(keys.length-1)+'</span>':'';
- const who=obj?`<span class="ao">${esc(obj)}${more}</span>${alertHost(x.host,'')}`:alertHost(x.key||x.host)+more;
+ const key=isUnseen(x)?x.host:x.key,obj=!x.host||!key||key===x.host?'':key.startsWith(x.host+' ')?key.slice(x.host.length+1):key,more=keys.length>1?' <span class="hint">+'+(keys.length-1)+'</span>':'';
+ const who=obj?`<span class="ao">${esc(obj)}${more}</span>${alertHost(x.host,'')}`:alertHost(key||x.host)+more;
  const cnt=members.length>1?`<button type="button" class="agrp" data-click="alertOpen" data-arg="${i}" aria-expanded="${open}" aria-label="${esc(LBF('Details {1}',members.length))}" translate="no">×${members.length} ${open?'▴':'▾'}</button>`:
   !SRC[x.source]&&x.count>1?`<span class="acnt">${x.count} / ${esc(x.window)}</span>`:'';
  const can=members.filter(canAckAlert),selable=can.length>0,checked=selable&&can.every(a=>ASEL.has(alertSelKey(a)));
  const all=open&&members.length>1?'<div class="alist">'+members.slice(0,100).map(a=>`<div><time title="${t(a.time)}">${tt(a.time)}</time><b translate="no">${esc(a.key||a.host)}</b><span translate="no">${esc(cleanLine(a.text||a.message))}</span>${ackTag(a)}</div>`).join('')+'</div>':'';
  const chk=selable?`<input type="checkbox" class="achk"${checked?' checked':''} data-change="toggleAlertSel" data-arg="${i}" aria-label="Select alert (batch acknowledge)" title="Select to acknowledge in batches">`:'';
- return `<div class="acard ${rec||over?'recovered':'s-'+esc(x.severity||'info')}${x.shadow?' dim':''}${checked?' checked':''}"><span>${chk}</span><span class="ap">${pill}</span><b class="ar" title="${esc(x.rule)}">${esc(x.rule)}</b>
+ return `<div class="acard ${rec||over?'recovered':isUnseen(x)?'s-unseen':'s-'+esc(x.severity||'info')}${x.shadow?' dim':''}${checked?' checked':''}"><span>${chk}</span><span class="ap">${pill}</span><b class="ar" title="${esc(x.rule)}">${esc(x.rule)}</b>
  <div class="am">${SRC[x.source]?'<span class="tag">'+SRC[x.source]+'</span> ':''}${portLink?portLink+' ':''}<span translate="no">${esc(cleanLine(x.text||x.message))}</span>${tags?' <span class="atags">'+tags+'</span>':''}</div>
  <span class="aw">${who}</span>${cnt||'<span></span>'}<time title="${t(x.time)}">${ago(x.time)}</time><span class="aa">${act}</span>${det||all?'<div class="ad">'+det+all+'</div>':''}</div>`}
 function updateBatchBar(){const wrap=$('aBatchWrap'),btn=$('aBatchBtn'),allChk=$('aSelAll');if(!wrap||!btn)return;
@@ -414,7 +416,7 @@ function route(){const hash=(location.hash||'#mon').slice(1);
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+(sys?'system':h)));
  if(sys)document.querySelectorAll('#p-system [data-sec]').forEach(c=>c.classList.toggle('sec-off',c.dataset.sec!==h));
  if(h!=='mon'){const bw=$('aBatchWrap'),bb=$('aBatchBtn');if(bw)bw.style.display='none';if(bb)bb.style.display='none'}
- if(h==='rules')loadRules();if(h==='notify')loadTargets();if(h==='duty')loadDuty();if(h==='ports')loadPortMon();if(h==='monitored')loadMonitored();if(h==='users')loadUsers();if(h==='audit')loadAudit();if(sys)loadSys();if(h==='incidents')loadIncidents();if(h==='history')histInit();stream()}
+ if(h==='rules'){loadRules();loadUnseen()}if(h==='notify')loadTargets();if(h==='duty')loadDuty();if(h==='ports')loadPortMon();if(h==='monitored')loadMonitored();if(h==='users')loadUsers();if(h==='audit')loadAudit();if(sys)loadSys();if(h==='incidents')loadIncidents();if(h==='history')histInit();stream()}
 addEventListener('hashchange',route);
 const send=api;
 
@@ -780,7 +782,7 @@ async function wizSave(){const err=$('wz_err'),q=$('wz_q').value.trim();
  if(wizEmpty(r)){err.textContent='Choose a fault or type some words first';if(!W.log)$('wz_q').focus();return}
  if(wizSome()&&!r.hosts){$('wz_more').open=true;err.textContent='Choose at least one device, or switch to all devices';$('wz_host').focus();return}
  if(!r.name){$('wz_more').open=true;err.textContent='Enter a name';$('wz_name').focus();return}
- try{await putRule(r,W.old);$('dlgWiz').close();toast(r.enabled?'Rule saved and enabled':'Saved')}catch(e){err.textContent=e.message}}
+ try{await putRule(r,W.old);$('dlgWiz').close();toast(r.enabled?'Rule saved and enabled':'Saved');if(W.done)await W.done()}catch(e){err.textContent=e.message}}
 // The full editor goes on with everything chosen here.
 async function wizAdv(){const r=wizRule(),old=W.old;$('dlgWiz').close();location.hash='#rules';await editRule(-1,r);
  if(old){EDIT=old;$('drTitle').textContent='Edit rule'}}
@@ -1253,6 +1255,7 @@ const ACT={
   const card=el.closest('.acard');if(card)card.classList.toggle('checked',el.checked);updateBatchBar()},
  toggleAllAlerts:(a,el)=>{ASHOW.forEach(([x])=>{if(canAckAlert(x)){const k=alertSelKey(x);el.checked?ASEL.add(k):ASEL.delete(k)}});renderAlerts()},
  copyLinuxCmd,watchLinux,
+ unSwitch,unImport,
  openDlg:a=>$(a).showModal(),
  duSwitch,duStart,
  rfImport,rfLevel,
@@ -2028,6 +2031,29 @@ function a11yFix(){
 function toast(msg,kind){const el=document.createElement('div');el.className='toast'+(kind==='bad'?' bad':'');el.textContent=msg;
  const box=$('toasts');box.append(el);while(box.children.length>4)box.firstChild.remove();
  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),220)},kind==='bad'?6000:2800)}
+
+// ---------- Never-seen logs: a switch, two answers to an alert, and the file of what was learned ----------
+// UNF: the file that is about to be imported. An alert that carries a text of its own is about the watch, not about a log.
+const UNSEEN='never-seen log',isUnseen=x=>x.rule===UNSEEN&&!x.text;let UNF=null;
+async function loadUnseen(){const u=await get('/api/v1/unseen'),ro=ME.role==='viewer';$('unOn').checked=u.enabled;$('unOn').disabled=ro;$('unFiles').hidden=ro||!u.enabled;
+ $('unNow').textContent=u.enabled?LBF('Learning: {1}',u.learning)+' · '+LBF('Watched: {1}',u.watched):''}
+async function unSwitch(_,el){const enabled=el.checked;
+ try{if(enabled||await confirmD(LB.tr("Switch it off? What was learned is deleted. Switched on again, every device learns for seven days first.")))await send('PUT','/api/v1/unseen',{enabled})}finally{await loadUnseen()}}
+// "Normal" acknowledges the alert: that kind of log is known on the device since it was told of.
+async function unNormal(i){await unDone(ALERTS[i])}
+async function unDone(x){await api('POST','/api/v1/alerts/ack',{rule:x.rule,key:x.key,since:latestUnackedTime(x.rule,x.key,x.time)});await refresh()}
+async function unRule(i){const x=ALERTS[i],m=await send('POST','/api/v1/rules/suggest',{line:x.message});await openWiz(null,{...m,host:x.host,source:x.addr});W.done=()=>unDone(x)}
+async function unExport(){if(await confirmD(LB.tr("The file holds the wording of logs, without numbers and addresses. A user name or another word you would not give away can still be in it: look through it first."),false))location.href='/api/v1/unseen/export'}
+async function unImport(_,el){const f=el.files[0];el.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){d={}}
+ const logs=d&&d.logs;if(!Array.isArray(logs)||!logs.length||logs.length>2e4||logs.some(x=>typeof x!=='string')){toast('this is no file of learned logs','bad');return}
+ UNF=d;$('unTbl').innerHTML='<tr><th><input type="checkbox" checked aria-label="Select all" data-change="unAll" data-checked></th><th>Content</th></tr>'+
+  logs.map((x,i)=>`<tr><td><input type="checkbox" checked aria-label="${esc(x)}" data-change="unCount" value="${i}"></td><td class="un-text" translate="no">${esc(x)}</td></tr>`).join('');
+ $('unErr').textContent='';unCount();$('dlgUn').showModal()}
+const unPicked=()=>[...$('unTbl').querySelectorAll('td :checked')].map(e=>UNF.logs[e.value]);
+function unCount(){const n=unPicked().length;$('unOk').disabled=!n;$('unOk').textContent=LBF('Import {1} logs',n)}
+function unAll(on){for(const e of $('unTbl').querySelectorAll('td input'))e.checked=on;unCount()}
+async function unTake(){const logs=unPicked();try{await send('POST','/api/v1/unseen/import',{...UNF,logs})}catch(e){$('unErr').textContent=e.message;return}
+ $('dlgUn').close();toast(LBF('{1} logs imported',logs.length))}
 
 // ---------- Command palette (Ctrl/Cmd+K): jump to pages, run common actions, search logs by device or keyword ----------
 const PAGES=[['mon','Monitor','Live'],['incidents','Monitor','Incidents'],['history','Monitor','History'],['rules','Monitor','Log rules'],

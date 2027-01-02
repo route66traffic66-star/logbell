@@ -277,6 +277,8 @@ dialog::backdrop{background:var(--scrim)}
 .acard:nth-child(odd){background:var(--zebra)}
 .acard:hover{background:var(--sel)}
 .acard.s-critical{border-left-color:var(--bad)}.acard.s-warning{border-left-color:var(--warn)}.acard.s-info{border-left-color:var(--info)}.acard.recovered{border-left-color:var(--ok)}
+/* A never-seen log is a warning like any other, in a colour of its own. */
+.acard.s-unseen{border-left-color:var(--maint)}.acard.s-unseen .ar{color:var(--maint)}.acard.s-unseen .sv-warning{background:var(--maint-bg);color:var(--maint)}
 .acard.dim{opacity:.6}
 .acard .ap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acard .ar{font-weight:650;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -510,6 +512,11 @@ body.forcepw dialog#dlgPw{position:static;margin:12vh auto 0;display:block;box-s
  #sys-bak .toolbar{display:grid;grid-template-columns:minmax(0,1fr)}
  #sys-bak .toolbar a,.backup-picker{justify-content:center}
 }
+
+/* ---------- Never-seen logs ---------- */
+#unTbl{width:100%}#dlgUn{width:min(960px,94vw)}.un-list{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r2)}.un-text{overflow-wrap:anywhere}
+.tag.first{background:var(--maint-bg);color:var(--maint);border-color:var(--maint);font-family:var(--sans);font-weight:600}.lrow.first{box-shadow:inset 3px 0 0 var(--maint)}
+#unFiles[hidden]{display:none}
 
 /* ---------- Rule-hit badges, keyword highlight, sortable headers, batch ack ---------- */
 .ps{display:inline-block;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;margin-right:6px;vertical-align:1px;white-space:nowrap}

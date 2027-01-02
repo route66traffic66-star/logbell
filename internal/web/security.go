@@ -65,6 +65,8 @@ func need(r *http.Request) string {
 		return auth.Admin // notification channels contain webhook tokens
 	case p == "/api/v1/password" || p == "/api/v1/logout" || p == "/api/v1/me" || (p == "/api/v1/rules/test" && r.Method == http.MethodPost): // rule test is read-only; viewers expanding a log need it
 		return auth.Viewer // any logged-in user can change their own password and log out
+	case p == "/api/v1/unseen/export":
+		return auth.Operator // what all devices send, in one file
 	case p == "/api/v1/archive/export":
 		return auth.Operator // the original lines of every device in one file, as the console button already required
 	case p == "/api/v1/duty" && r.Method != http.MethodGet && r.Method != http.MethodHead:
@@ -191,6 +193,7 @@ var actions = map[string]string{
 	"POST /api/v1/alerts/ack": "acknowledge alert", "POST /api/v1/alerts/ack/batch": "acknowledge alerts", "DELETE /api/v1/alerts/ack": "cancel alert acknowledgement", "POST /api/v1/mutes": "create maintenance window", "DELETE /api/v1/mutes": "end maintenance window",
 	"PUT /api/v1/sources": "change log source settings", "PUT /api/v1/portmon": "change port traffic monitoring", "POST /api/v1/portmon/discover": "discover switch ports over SNMP", "POST /api/v1/rules/backtest": "backtest rule on log history",
 	"POST /api/v1/archive/check": "check log archive",
+	"PUT /api/v1/unseen":         "switch the watch for never-seen logs", "POST /api/v1/unseen/import": "import learned logs",
 }
 
 // asks holds the requests that are a question sent as a POST. The rule window sends them after every change, and the log
@@ -256,8 +259,11 @@ func (s *Server) protect(next http.Handler) http.Handler {
 			act = r.Method + " " + p
 		}
 		limit := int64(maxBody)
-		if p == "/api/v1/restore" {
+		switch p {
+		case "/api/v1/restore":
 			limit = maxBackup
+		case "/api/v1/unseen/import":
+			limit = maxLearned
 		}
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
 		if err != nil {

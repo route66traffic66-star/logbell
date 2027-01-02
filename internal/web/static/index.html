@@ -73,6 +73,10 @@
   <div id="tplBox" hidden></div>
   <div class="toolbar" id="ruleBar"></div>
   <table id="ruleTbl"></table></div>
+ <div class="card span4" id="unCard"><div class="toolbar"><h2 style="margin:0">Never-seen logs</h2><label class="switch"><input type="checkbox" role="switch" id="unOn" data-change="unSwitch"><span class="sw-track"></span> Watch for them</label>
+   <span id="unNow" aria-live="polite"></span><span class="grow"></span><span id="unFiles" hidden><button id="unExp" data-click="unExport">Export learned logs</button> <label class="backup-picker">Import learned logs<input type="file" id="unFile" accept=".json,application/json" data-change="unImport"></label></span></div>
+  <p class="hint">Each device is listened to for seven days first, without any alert from here. After that, a kind of log it has never sent raises one warning. Logs that a rule matches are left to the rule; access logs of web servers are not looked at.</p>
+  <p class="hint">The log that raised such a warning is marked “First seen”, on the Live page and in the history.</p></div>
 </main>
 <main class="page" id="p-ports">
  <div class="card span4"><div class="toolbar"><h2 style="margin:0">SNMP probe</h2></div>
@@ -267,6 +271,14 @@
   <div id="dlList"></div>
   <div class="toolbar"><button id="dlMore" data-click="dlMore" hidden>Load more</button><span id="dlMsg" class="hint" role="status"></span></div></div>
 </main>
+
+<dialog id="dlgUn"><form method="dialog" data-nosubmit>
+ <h2 style="font-size:16px;color:var(--fg)">Import learned logs</h2>
+ <p class="hint">Nothing is saved yet. What is ticked counts as known on every device here from then on and raises no warning. Only switching the watch off, which deletes everything learned, undoes that.</p>
+ <div class="un-list"><table id="unTbl"></table></div>
+ <p class="bad" id="unErr" role="alert"></p>
+ <div class="toolbar" style="justify-content:flex-end"><button data-click="closeDlg" data-arg="dlgUn">Cancel</button><button class="btn-p" id="unOk" data-click="unTake"></button></div>
+</form></dialog>
 
 <dialog id="dlgWiz"><form method="dialog" data-nosubmit>
  <h2 id="wz_title">New rule</h2>

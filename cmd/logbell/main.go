@@ -32,6 +32,7 @@ import (
 	"github.com/route66traffic66-star/logbell/internal/settings"
 	"github.com/route66traffic66-star/logbell/internal/store"
 	"github.com/route66traffic66-star/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/unseen"
 	"github.com/route66traffic66-star/logbell/internal/web"
 )
 
@@ -591,11 +592,13 @@ func run(ctx context.Context, args []string, out io.Writer, ready func(webAddr s
 			}
 		}
 	}()
+	never := watchNeverSeen(st, cfg, smart)
+	go never.Run(ctx)
 	st.Listening = time.Now()
 	hk := &housekeeping{st: st, arch: arch, aud: aud, eng: eng, smart: smart, users: users, udp: rc.UDP}
 	go hk.run(ctx)
 
-	pipe := syslog.NewPipeline(newHandlerWithPush(st, arch, eng, smart, func(a rules.Alert) (string, string, bool) {
+	pipe := syslog.NewPipeline(newWatchingHandler(st, arch, eng, smart, never, func(a rules.Alert) (string, string, bool) {
 		emitMu.Lock()
 		defer emitMu.Unlock()
 		k := a.Rule + "\x00" + a.Key
@@ -613,6 +616,7 @@ func run(ctx context.Context, args []string, out io.Writer, ready func(webAddr s
 	defer notify.Default.Drain(ShutdownTimeout) // send what is due; retries are left to the next start
 	defer agg.Close()                           // flush any pending alert digests before waiting for delivery
 	defer func() { st.SaveAbsent(eng.AbsentChanges(), time.Now()) }()
+	defer never.Save()
 	defer pipe.Close()           // process queued logs before exiting
 	fatal := make(chan error, 1) // fatal errors from background goroutines: record them and shut the whole program down in order
 	inputs := &web.Inputs{}
@@ -646,7 +650,7 @@ func run(ctx context.Context, args []string, out io.Writer, ready func(webAddr s
 	resumePortMon(pm, st)
 	pm.Start(ctx)
 
-	ws := &web.Server{Store: st, Engine: eng, Settings: cfg, Ctx: ctx, PortMon: pm,
+	ws := &web.Server{Store: st, Engine: eng, Settings: cfg, Ctx: ctx, PortMon: pm, Unseen: never,
 		Auth: users, Audit: aud, AuditOK: auditOK, Version: version, DigestStats: func() any { return agg.Stats() }, Waiting: agg.Waiting, Resend: sent.Resend, DigestDefault: digestDefault(), OnDigestChange: func(d settings.DigestConfig) { agg.SetConfig(digestToAggregatorConfig(d)) }, TLS: webTLS.HTTPS(), WebTLS: webTLS, Pipeline: pipe, FileTailer: ft, Inputs: inputs, Receiver: rc, Archive: arch}
 	srv := &http.Server{Addr: o.httpAddr, ReadHeaderTimeout: 10 * time.Second, Handler: ws.Handler()}
 	go func() {
@@ -810,6 +814,33 @@ func newHandler(st *store.Store, arch *archive.Writer, eng *rules.Engine, smart 
 // outcome; logs that fire no alert never take it. With popPush nil (tests
 // whose Emit only collects alerts) a fired alert is reported as pushed.
 func newHandlerWithPush(st *store.Store, arch *archive.Writer, eng *rules.Engine, smart *correlate.Correlator, popPush func(a rules.Alert) (string, string, bool)) func(syslog.Message) {
+	return newWatchingHandler(st, arch, eng, smart, nil, popPush)
+}
+
+// watchNeverSeen returns the watch for never-seen logs as the settings have it. If it cannot go on, now or later, it is
+// switched off in the settings too and an alert says so; the rest of Logbell runs without it.
+func watchNeverSeen(st *store.Store, cfg *settings.Store, smart *correlate.Correlator) *unseen.Watcher {
+	never := unseen.New(st.DB())
+	never.OnError = func(err error) { log.Printf("Never-seen logs: %v", err) }
+	never.OnFault = func(err error) {
+		text := "The watch for never-seen logs has switched itself off: " + err.Error() + ". Logs and all other alerts are not affected. Switched on again on the page Log rules, it learns afresh."
+		log.Print(text)
+		if err := cfg.SetUnseen(false); err != nil {
+			log.Printf("Never-seen logs: cannot save that the watch is off: %v", err)
+		}
+		smart.Submit(rules.Alert{Time: time.Now(), Rule: selfRule, Key: "never-seen logs", Count: 1, Window: "-", Level: "crit", Severity: "critical", Message: text, Text: text})
+	}
+	if cfg.Get().Unseen {
+		if err := never.Resume(); err != nil {
+			never.OnFault(err)
+		}
+	}
+	return never
+}
+
+// newWatchingHandler is newHandlerWithPush plus the watch for never-seen logs, which comes after the rules: a log that any of
+// them matches is left to that rule, also when the rule only records. With never nil there is none.
+func newWatchingHandler(st *store.Store, arch *archive.Writer, eng *rules.Engine, smart *correlate.Correlator, never *unseen.Watcher, popPush func(a rules.Alert) (string, string, bool)) func(syslog.Message) {
 	var submitMu sync.Mutex
 	return func(m syslog.Message) {
 		if eng.ShouldDrop(m) {
@@ -861,6 +892,23 @@ func newHandlerWithPush(st *store.Store, arch *archive.Writer, eng *rules.Engine
 				submitMu.Lock()
 				smart.Submit(a)
 				submitMu.Unlock()
+			}
+		}
+		if never != nil {
+			for _, a := range never.Observe(&m, len(matches) > 0) {
+				status, detail, ok := "", "", false
+				submitMu.Lock()
+				smart.Submit(a)
+				if popPush != nil {
+					status, detail, ok = popPush(a)
+				}
+				submitMu.Unlock()
+				if !ok {
+					status, detail = "pushed", "alert raised"
+				}
+				if a.Text == "" { // about this log, not about the watch: it stays with the log, as the alerts of the port monitor do
+					matches = append(matches, syslog.RuleMatch{Rule: a.Rule, Severity: a.Severity, PushStatus: status, PushDetail: detail})
+				}
 			}
 		}
 		m.Matches = matches

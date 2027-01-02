@@ -220,6 +220,11 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	notes := []string{}
+	if s.Unseen != nil {
+		if err := s.switchUnseen(plain.Unseen); err != nil {
+			notes = append(notes, "the watch for never-seen logs is off: "+err.Error())
+		}
+	}
 	if s.Receiver != nil {
 		notes = append(notes, s.Receiver.Apply()...)
 	}

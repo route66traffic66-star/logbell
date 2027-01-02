@@ -28,6 +28,7 @@ import (
 	"github.com/route66traffic66-star/logbell/internal/settings"
 	"github.com/route66traffic66-star/logbell/internal/store"
 	"github.com/route66traffic66-star/logbell/internal/syslog"
+	"github.com/route66traffic66-star/logbell/internal/unseen"
 )
 
 //go:embed static
@@ -48,6 +49,7 @@ type Server struct {
 	Inputs         *Inputs
 	Receiver       Receiver                    // nil: the receive settings are only saved
 	PortMon        *portmon.Monitor            // SNMP port traffic monitor; nil in tests that do not use it
+	Unseen         *unseen.Watcher             // watch for never-seen logs; nil in tests that do not use it
 	Archive        *archive.Writer             // raw-text file archive; not shown when nil (tests)
 	Version        string                      // program version, returned by /api/v1/version
 	DigestStats    func() any                  // optional pre-notify aggregator telemetry
@@ -184,6 +186,10 @@ func (s *Server) Handler() http.Handler {
 		writeJSON(w, s.Store.Sources(time.Now()))
 	})
 	mux.HandleFunc("GET /api/v1/rules/templates", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, settings.Templates()) })
+	mux.HandleFunc("GET /api/v1/unseen", s.getUnseen)
+	mux.HandleFunc("PUT /api/v1/unseen", s.putUnseen)
+	mux.HandleFunc("GET /api/v1/unseen/export", s.exportUnseen)
+	mux.HandleFunc("POST /api/v1/unseen/import", s.importUnseen)
 	mux.HandleFunc("GET /api/v1/rules/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, s.Store.RuleHealthFor(s.Settings.Get().Rules, time.Now()))
 	})

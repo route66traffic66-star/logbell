@@ -27,6 +27,8 @@ type Settings struct {
 	WebTLS     *WebTLS         `json:"web_tls,omitempty"`
 	Digest     *DigestConfig   `json:"digest,omitempty"`
 	Duty       *duty.Roster    `json:"duty,omitempty"`
+	// Unseen switches the watch for logs a device has never sent before. It is off until somebody switches it on.
+	Unseen bool `json:"unseen,omitempty"`
 	// LastChannel is the highest channel number given so far, so that a new channel never gets the number of a
 	// deleted one, and with it that one's place in the duty roster.
 	LastChannel int64 `json:"last_channel,omitempty"`
@@ -334,7 +336,7 @@ func (s *Settings) upgradeRules() bool {
 func (s *Store) Get() Settings {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return Settings{Rules: append([]rules.Rule{}, s.cur.Rules...), Notify: cloneNotify(s.cur.Notify), SyslogAddr: s.cur.SyslogAddr, SyslogTLS: cloneTLS(s.cur.SyslogTLS), FileWatch: cloneFileWatch(s.cur.FileWatch), WebTLS: cloneWebTLS(s.cur.WebTLS), Digest: cloneDigest(s.cur.Digest), Duty: cloneDuty(s.cur.Duty), LastChannel: s.cur.LastChannel, RulesSplit: s.cur.RulesSplit}
+	return Settings{Rules: append([]rules.Rule{}, s.cur.Rules...), Notify: cloneNotify(s.cur.Notify), SyslogAddr: s.cur.SyslogAddr, SyslogTLS: cloneTLS(s.cur.SyslogTLS), FileWatch: cloneFileWatch(s.cur.FileWatch), WebTLS: cloneWebTLS(s.cur.WebTLS), Digest: cloneDigest(s.cur.Digest), Duty: cloneDuty(s.cur.Duty), LastChannel: s.cur.LastChannel, RulesSplit: s.cur.RulesSplit, Unseen: s.cur.Unseen}
 }
 
 // Replace swaps the current config for a whole config (e.g. backup restore); if validation fails, nothing changes.
@@ -368,6 +370,22 @@ func (s *Store) SetRules(r []rules.Rule) error {
 	s.cur.Rules = append([]rules.Rule{}, r...)
 	if err := s.save(); err != nil {
 		s.cur.Rules = old
+		return err
+	}
+	return nil
+}
+
+// SetUnseen saves whether never-seen logs are watched for.
+func (s *Store) SetUnseen(on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	old := s.cur.Unseen
+	if old == on {
+		return nil
+	}
+	s.cur.Unseen = on
+	if err := s.save(); err != nil {
+		s.cur.Unseen = old
 		return err
 	}
 	return nil
