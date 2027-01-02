@@ -1710,5 +1710,22 @@ LB_PACK("ar",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"يمكن النقر على أي عنصر في السطر: الكلمات المهمة والجهاز ونوع السجل. الكلمات الرمادية تحتوي أرقامًا وتختلف عادة في كل مرة.",
 "Damaged log files":"ملفات سجلات تالفة",
 "Affected object":"العنصر المتأثر",
-"Certificate about to expire or expired":"الشهادة على وشك الانتهاء أو انتهت"
+"Certificate about to expire or expired":"الشهادة على وشك الانتهاء أو انتهت",
+"Export":"تصدير",
+"Import":"استيراد",
+"Export rules":"تصدير القواعد",
+"Import rules":"استيراد القواعد",
+"Already here":"موجودة هنا بالفعل",
+"Here with another level":"موجودة هنا بمستوى آخر",
+"Here, but different":"موجودة هنا لكنها مختلفة",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"لم يُحفظ شيء بعد. حدد القواعد المراد أخذها واضبط مستوياتها. لا تُستبدل قاعدة موجودة هنا إلا إذا كانت محددة.",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"حدد القواعد المراد وضعها في الملف واضبط مستواها فيه. تبقى القواعد هنا كما هي.",
+"The file is not valid JSON.":"الملف ليس JSON صالحاً.",
+"The file has no rules.":"لا توجد قواعد في الملف.",
+"Import {1} rules":"استيراد {1} من القواعد",
+"Export {1} rules":"تصدير {1} من القواعد",
+"{1} rules imported":"تم استيراد {1} من القواعد",
+"{1} rules exported":"تم تصدير {1} من القواعد",
+"this is no file of rules":"هذا ليس ملف قواعد",
+"the file has another rule of this name":"يحتوي الملف على قاعدة أخرى بهذا الاسم"
 });

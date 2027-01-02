@@ -1710,5 +1710,22 @@ LB_PACK("vi",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"Bấm được mọi mục trong dòng: từ quan trọng, thiết bị, loại log. Từ màu xám có chữ số và thường mỗi lần một khác.",
 "Damaged log files":"Tệp nhật ký bị hỏng",
 "Affected object":"Đối tượng bị ảnh hưởng",
-"Certificate about to expire or expired":"Chứng chỉ sắp hết hạn hoặc đã hết hạn"
+"Certificate about to expire or expired":"Chứng chỉ sắp hết hạn hoặc đã hết hạn",
+"Export":"Xuất",
+"Import":"Nhập",
+"Export rules":"Xuất quy tắc",
+"Import rules":"Nhập quy tắc",
+"Already here":"Đã có ở đây",
+"Here with another level":"Đã có ở đây với cấp độ khác",
+"Here, but different":"Đã có ở đây nhưng khác nội dung",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"Chưa có gì được lưu. Đánh dấu các quy tắc muốn lấy và đặt cấp độ. Quy tắc đã có ở đây chỉ bị thay thế khi được đánh dấu.",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"Đánh dấu các quy tắc đưa vào tệp và đặt cấp độ của chúng trong tệp. Các quy tắc ở đây giữ nguyên.",
+"The file is not valid JSON.":"Tệp không phải JSON hợp lệ.",
+"The file has no rules.":"Tệp không có quy tắc nào.",
+"Import {1} rules":"Nhập {1} quy tắc",
+"Export {1} rules":"Xuất {1} quy tắc",
+"{1} rules imported":"Đã nhập {1} quy tắc",
+"{1} rules exported":"Đã xuất {1} quy tắc",
+"this is no file of rules":"đây không phải tệp quy tắc",
+"the file has another rule of this name":"tệp có một quy tắc khác trùng tên này"
 });

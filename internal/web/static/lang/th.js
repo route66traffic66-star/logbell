@@ -1710,5 +1710,22 @@ LB_PACK("th",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"คลิกได้ทุกส่วนของบรรทัด: คำสำคัญ อุปกรณ์ และชนิดของล็อก คำสีเทามีตัวเลขและมักต่างกันทุกครั้ง",
 "Damaged log files":"ไฟล์บันทึกที่เสียหาย",
 "Affected object":"สิ่งที่เกิดปัญหา",
-"Certificate about to expire or expired":"ใบรับรองใกล้หมดอายุหรือหมดอายุแล้ว"
+"Certificate about to expire or expired":"ใบรับรองใกล้หมดอายุหรือหมดอายุแล้ว",
+"Export":"ส่งออก",
+"Import":"นำเข้า",
+"Export rules":"ส่งออกกฎ",
+"Import rules":"นำเข้ากฎ",
+"Already here":"มีอยู่ที่นี่แล้ว",
+"Here with another level":"มีอยู่ที่นี่แต่ระดับต่างกัน",
+"Here, but different":"มีอยู่ที่นี่แต่ไม่เหมือนกัน",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"ยังไม่มีการบันทึกใด ๆ เลือกกฎที่จะนำเข้าและกำหนดระดับ กฎที่มีอยู่แล้วจะถูกแทนที่เฉพาะเมื่อเลือกไว้",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"เลือกกฎที่จะใส่ในไฟล์และกำหนดระดับในไฟล์ กฎที่นี่ยังคงเหมือนเดิม",
+"The file is not valid JSON.":"ไฟล์ไม่ใช่ JSON ที่ถูกต้อง",
+"The file has no rules.":"ไฟล์ไม่มีกฎ",
+"Import {1} rules":"นำเข้า {1} กฎ",
+"Export {1} rules":"ส่งออก {1} กฎ",
+"{1} rules imported":"นำเข้าแล้ว {1} กฎ",
+"{1} rules exported":"ส่งออกแล้ว {1} กฎ",
+"this is no file of rules":"นี่ไม่ใช่ไฟล์กฎ",
+"the file has another rule of this name":"ในไฟล์มีกฎอื่นที่ใช้ชื่อนี้"
 });

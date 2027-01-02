@@ -1710,5 +1710,22 @@ LB_PACK("ur",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"سطر کی ہر چیز پر کلک کیا جا سکتا ہے: اہم الفاظ، آلہ، لاگ کی قسم۔ سرمئی الفاظ میں ہندسے ہیں اور وہ عموماً ہر بار بدلتے ہیں۔",
 "Damaged log files":"خراب لاگ فائلیں",
 "Affected object":"متاثرہ شے",
-"Certificate about to expire or expired":"سرٹیفکیٹ کی میعاد ختم ہونے والی ہے یا ہو چکی"
+"Certificate about to expire or expired":"سرٹیفکیٹ کی میعاد ختم ہونے والی ہے یا ہو چکی",
+"Export":"برآمد",
+"Import":"درآمد",
+"Export rules":"قواعد برآمد کریں",
+"Import rules":"قواعد درآمد کریں",
+"Already here":"یہاں پہلے سے موجود",
+"Here with another level":"یہاں دوسری سطح کے ساتھ موجود",
+"Here, but different":"یہاں موجود، مگر مختلف",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"ابھی کچھ محفوظ نہیں ہوا۔ جو قواعد لینے ہیں ان پر نشان لگائیں اور ان کی سطح طے کریں۔ یہاں پہلے سے موجود قاعدہ صرف نشان لگانے پر بدلا جاتا ہے۔",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"فائل کے لیے قواعد پر نشان لگائیں اور فائل میں ان کی سطح طے کریں۔ یہاں کے قواعد جوں کے توں رہتے ہیں۔",
+"The file is not valid JSON.":"فائل درست JSON نہیں۔",
+"The file has no rules.":"فائل میں کوئی قاعدہ نہیں۔",
+"Import {1} rules":"{1} قواعد درآمد کریں",
+"Export {1} rules":"{1} قواعد برآمد کریں",
+"{1} rules imported":"{1} قواعد درآمد ہو گئے",
+"{1} rules exported":"{1} قواعد برآمد ہو گئے",
+"this is no file of rules":"یہ قواعد کی فائل نہیں ہے",
+"the file has another rule of this name":"فائل میں اسی نام کا ایک اور قاعدہ ہے"
 });

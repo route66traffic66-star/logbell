@@ -1710,5 +1710,22 @@ LB_PACK("id",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"Semua bagian baris bisa diklik: kata penting, perangkat, jenis log. Kata abu-abu berisi angka dan biasanya berbeda setiap kali.",
 "Damaged log files":"Berkas log rusak",
 "Affected object":"Objek yang terdampak",
-"Certificate about to expire or expired":"Sertifikat akan atau sudah kedaluwarsa"
+"Certificate about to expire or expired":"Sertifikat akan atau sudah kedaluwarsa",
+"Export":"Ekspor",
+"Import":"Impor",
+"Export rules":"Ekspor aturan",
+"Import rules":"Impor aturan",
+"Already here":"Sudah ada di sini",
+"Here with another level":"Ada di sini dengan level lain",
+"Here, but different":"Ada di sini, tetapi berbeda",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"Belum ada yang disimpan. Centang aturan yang ingin diambil dan tetapkan levelnya. Aturan yang sudah ada di sini hanya diganti jika dicentang.",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"Centang aturan untuk berkas dan tetapkan levelnya di dalam berkas. Aturan di sini tidak berubah.",
+"The file is not valid JSON.":"Berkas bukan JSON yang valid.",
+"The file has no rules.":"Berkas tidak berisi aturan.",
+"Import {1} rules":"Impor {1} aturan",
+"Export {1} rules":"Ekspor {1} aturan",
+"{1} rules imported":"{1} aturan diimpor",
+"{1} rules exported":"{1} aturan diekspor",
+"this is no file of rules":"ini bukan berkas aturan",
+"the file has another rule of this name":"berkas memiliki aturan lain dengan nama ini"
 });

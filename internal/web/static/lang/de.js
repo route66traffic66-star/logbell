@@ -1710,5 +1710,22 @@ LB_PACK("de",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"Alles in der Zeile ist anklickbar: die wichtigen Wörter, das Gerät, die Art des Logs. Graue Wörter enthalten Ziffern und sind meist jedes Mal anders.",
 "Damaged log files":"Beschädigte Logdateien",
 "Affected object":"Betroffenes Objekt",
-"Certificate about to expire or expired":"Zertifikat läuft bald ab oder ist abgelaufen"
+"Certificate about to expire or expired":"Zertifikat läuft bald ab oder ist abgelaufen",
+"Export":"Exportieren",
+"Import":"Importieren",
+"Export rules":"Regeln exportieren",
+"Import rules":"Regeln importieren",
+"Already here":"Schon vorhanden",
+"Here with another level":"Mit anderer Stufe vorhanden",
+"Here, but different":"Vorhanden, aber anders",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"Noch ist nichts gespeichert. Wählen Sie die Regeln aus, die übernommen werden sollen, und legen Sie ihre Stufe fest. Eine schon vorhandene Regel wird nur ersetzt, wenn sie ausgewählt ist.",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"Wählen Sie die Regeln für die Datei aus und legen Sie fest, welche Stufe sie darin haben. Die Regeln hier bleiben, wie sie sind.",
+"The file is not valid JSON.":"Die Datei ist kein gültiges JSON.",
+"The file has no rules.":"Die Datei enthält keine Regeln.",
+"Import {1} rules":"{1} Regeln importieren",
+"Export {1} rules":"{1} Regeln exportieren",
+"{1} rules imported":"{1} Regeln importiert",
+"{1} rules exported":"{1} Regeln exportiert",
+"this is no file of rules":"das ist keine Datei mit Regeln",
+"the file has another rule of this name":"die Datei enthält noch eine Regel mit diesem Namen"
 });

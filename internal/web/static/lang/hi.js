@@ -1710,5 +1710,22 @@ LB_PACK("hi",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"पंक्ति की हर चीज़ पर क्लिक कर सकते हैं: ज़रूरी शब्द, डिवाइस, लॉग का प्रकार। धूसर शब्दों में अंक हैं और वे आम तौर पर हर बार बदलते हैं।",
 "Damaged log files":"क्षतिग्रस्त लॉग फ़ाइलें",
 "Affected object":"प्रभावित वस्तु",
-"Certificate about to expire or expired":"प्रमाणपत्र की अवधि समाप्त होने वाली है या हो चुकी है"
+"Certificate about to expire or expired":"प्रमाणपत्र की अवधि समाप्त होने वाली है या हो चुकी है",
+"Export":"निर्यात",
+"Import":"आयात",
+"Export rules":"नियम निर्यात करें",
+"Import rules":"नियम आयात करें",
+"Already here":"यहाँ पहले से है",
+"Here with another level":"यहाँ दूसरे स्तर के साथ है",
+"Here, but different":"यहाँ है, पर अलग है",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"अभी कुछ सहेजा नहीं गया है। जो नियम लेने हैं उन्हें चुनें और उनका स्तर तय करें। यहाँ पहले से मौजूद नियम केवल चुने जाने पर बदला जाता है।",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"फ़ाइल के लिए नियम चुनें और फ़ाइल में उनका स्तर तय करें। यहाँ के नियम जैसे हैं वैसे ही रहते हैं।",
+"The file is not valid JSON.":"फ़ाइल मान्य JSON नहीं है।",
+"The file has no rules.":"फ़ाइल में कोई नियम नहीं है।",
+"Import {1} rules":"{1} नियम आयात करें",
+"Export {1} rules":"{1} नियम निर्यात करें",
+"{1} rules imported":"{1} नियम आयात किए गए",
+"{1} rules exported":"{1} नियम निर्यात किए गए",
+"this is no file of rules":"यह नियमों की फ़ाइल नहीं है",
+"the file has another rule of this name":"फ़ाइल में इसी नाम का एक और नियम है"
 });

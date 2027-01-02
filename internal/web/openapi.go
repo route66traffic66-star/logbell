@@ -61,6 +61,7 @@ var apiRoutes = []apiRoute{
 	{"POST", "/api/v1/rules/test", "Test-fire rules against a sample log line", "viewer"},
 	{"POST", "/api/v1/rules/preview", "What a rule would do before it is saved: alerts over the last 24 hours, saved rules that do the same", "operator"},
 	{"POST", "/api/v1/rules/summary", "Put one rule logic into plain words (editor explanation)", "operator"},
+	{"POST", "/api/v1/rules/check", "Read a file of rules (or the list GET /api/v1/rules gives) without saving anything: for each rule the rule with defaults filled in or the error, and here = same, level or other when one of that name exists. Saving goes through PUT /api/v1/rules", "operator"},
 	{"GET", "/api/v1/sources", "Log source list and silence state", "viewer"},
 	{"PUT", "/api/v1/sources", "Set source silence thresholds (off by default; 0 or -1 = off, minutes = opt in to a record in the console; notify:true pushes it as a warning too)", "operator"},
 	{"GET", "/api/v1/rules/templates", "Common rule templates (with descriptions and sample logs)", "viewer"},

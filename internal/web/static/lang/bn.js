@@ -1710,5 +1710,22 @@ LB_PACK("bn",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"লাইনের যেকোনো অংশে ক্লিক করা যায়: দরকারি শব্দ, ডিভাইস, লগের ধরন। ধূসর শব্দে সংখ্যা আছে এবং সাধারণত প্রতিবার বদলায়।",
 "Damaged log files":"ক্ষতিগ্রস্ত লগ ফাইল",
 "Affected object":"প্রভাবিত বস্তু",
-"Certificate about to expire or expired":"সার্টিফিকেটের মেয়াদ শেষের পথে বা শেষ"
+"Certificate about to expire or expired":"সার্টিফিকেটের মেয়াদ শেষের পথে বা শেষ",
+"Export":"রপ্তানি",
+"Import":"আমদানি",
+"Export rules":"নিয়ম রপ্তানি",
+"Import rules":"নিয়ম আমদানি",
+"Already here":"এখানে আগে থেকেই আছে",
+"Here with another level":"এখানে অন্য স্তরে আছে",
+"Here, but different":"এখানে আছে, তবে আলাদা",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"এখনও কিছু সংরক্ষিত হয়নি। যে নিয়মগুলো নিতে চান তাতে টিক দিন এবং স্তর ঠিক করুন। এখানে আগে থেকে থাকা নিয়ম শুধু টিক দিলেই বদলানো হয়।",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"ফাইলের জন্য নিয়মে টিক দিন এবং ফাইলে তাদের স্তর ঠিক করুন। এখানকার নিয়মগুলো যেমন আছে তেমনই থাকে।",
+"The file is not valid JSON.":"ফাইলটি বৈধ JSON নয়।",
+"The file has no rules.":"ফাইলে কোনো নিয়ম নেই।",
+"Import {1} rules":"{1}টি নিয়ম আমদানি করুন",
+"Export {1} rules":"{1}টি নিয়ম রপ্তানি করুন",
+"{1} rules imported":"{1}টি নিয়ম আমদানি হয়েছে",
+"{1} rules exported":"{1}টি নিয়ম রপ্তানি হয়েছে",
+"this is no file of rules":"এটি নিয়মের ফাইল নয়",
+"the file has another rule of this name":"ফাইলে এই নামের আরেকটি নিয়ম আছে"
 });

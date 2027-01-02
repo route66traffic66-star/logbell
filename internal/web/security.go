@@ -195,7 +195,7 @@ var actions = map[string]string{
 
 // asks holds the requests that are a question sent as a POST. The rule window sends them after every change, and the log
 // list each time a line is opened, which would bury the audit entries that matter.
-var asks = map[string]bool{"/api/v1/rules/preview": true, "/api/v1/rules/summary": true, "/api/v1/rules/test": true}
+var asks = map[string]bool{"/api/v1/rules/preview": true, "/api/v1/rules/summary": true, "/api/v1/rules/test": true, "/api/v1/rules/check": true}
 
 // protect is the login, permission, CSRF, and audit middleware.
 func (s *Server) protect(next http.Handler) http.Handler {

@@ -1710,5 +1710,22 @@ LB_PACK("tr",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"Satırdaki her öğe tıklanabilir: önemli sözcükler, cihaz, log türü. Gri sözcükler rakam içerir ve genellikle her seferinde değişir.",
 "Damaged log files":"Hasarlı günlük dosyaları",
 "Affected object":"Etkilenen nesne",
-"Certificate about to expire or expired":"Sertifikanın süresi dolmak üzere veya doldu"
+"Certificate about to expire or expired":"Sertifikanın süresi dolmak üzere veya doldu",
+"Export":"Dışa aktar",
+"Import":"İçe aktar",
+"Export rules":"Kuralları dışa aktar",
+"Import rules":"Kuralları içe aktar",
+"Already here":"Burada zaten var",
+"Here with another level":"Burada başka bir düzeyle var",
+"Here, but different":"Burada var ama farklı",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"Henüz hiçbir şey kaydedilmedi. Alınacak kuralları işaretleyin ve düzeylerini belirleyin. Burada zaten olan bir kural yalnızca işaretliyse değiştirilir.",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"Dosyaya girecek kuralları işaretleyin ve dosyadaki düzeylerini belirleyin. Buradaki kurallar olduğu gibi kalır.",
+"The file is not valid JSON.":"Dosya geçerli bir JSON değil.",
+"The file has no rules.":"Dosyada kural yok.",
+"Import {1} rules":"{1} kuralı içe aktar",
+"Export {1} rules":"{1} kuralı dışa aktar",
+"{1} rules imported":"{1} kural içe aktarıldı",
+"{1} rules exported":"{1} kural dışa aktarıldı",
+"this is no file of rules":"bu bir kural dosyası değil",
+"the file has another rule of this name":"dosyada bu adda başka bir kural var"
 });

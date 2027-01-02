@@ -1710,5 +1710,22 @@ LB_PACK("ja",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"行の中はどれもクリックできます：重要な語、機器、ログの種類。灰色の語は数字を含み、毎回変わるのが普通です。",
 "Damaged log files":"破損したログファイル",
 "Affected object":"障害の対象",
-"Certificate about to expire or expired":"証明書の期限が近いか切れています"
+"Certificate about to expire or expired":"証明書の期限が近いか切れています",
+"Export":"エクスポート",
+"Import":"インポート",
+"Export rules":"ルールをエクスポート",
+"Import rules":"ルールをインポート",
+"Already here":"すでにあります",
+"Here with another level":"すでにあります（レベルが異なる）",
+"Here, but different":"すでにあります（内容が異なる）",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"まだ何も保存していません。取り込むルールにチェックを入れ、レベルを決めてください。すでにあるルールは、チェックした場合だけ置き換えます。",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"ファイルに入れるルールにチェックを入れ、ファイル内でのレベルを決めてください。ここのルールは変わりません。",
+"The file is not valid JSON.":"ファイルの JSON 形式が正しくありません。",
+"The file has no rules.":"ファイルにルールがありません。",
+"Import {1} rules":"{1} 件のルールをインポート",
+"Export {1} rules":"{1} 件のルールをエクスポート",
+"{1} rules imported":"{1} 件のルールをインポートしました",
+"{1} rules exported":"{1} 件のルールをエクスポートしました",
+"this is no file of rules":"ルールのファイルではありません",
+"the file has another rule of this name":"ファイルに同じ名前のルールがもう一つあります"
 });

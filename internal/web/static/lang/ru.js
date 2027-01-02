@@ -1710,5 +1710,22 @@ LB_PACK("ru",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"Нажимать можно на всё в строке: важные слова, устройство, тип записи. Серые слова содержат цифры и обычно каждый раз разные.",
 "Damaged log files":"Повреждённые файлы журналов",
 "Affected object":"Объект неисправности",
-"Certificate about to expire or expired":"Срок сертификата истекает или истёк"
+"Certificate about to expire or expired":"Срок сертификата истекает или истёк",
+"Export":"Экспорт",
+"Import":"Импорт",
+"Export rules":"Экспорт правил",
+"Import rules":"Импорт правил",
+"Already here":"Уже есть здесь",
+"Here with another level":"Есть здесь с другим уровнем",
+"Here, but different":"Есть здесь, но отличается",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"Пока ничего не сохранено. Отметьте правила, которые нужно взять, и задайте их уровень. Правило, которое здесь уже есть, заменяется, только если оно отмечено.",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"Отметьте правила для файла и задайте уровень, который они получат в нём. Правила здесь не меняются.",
+"The file is not valid JSON.":"Файл не является корректным JSON.",
+"The file has no rules.":"В файле нет правил.",
+"Import {1} rules":"Импортировать правила: {1}",
+"Export {1} rules":"Экспортировать правила: {1}",
+"{1} rules imported":"Импортировано правил: {1}",
+"{1} rules exported":"Экспортировано правил: {1}",
+"this is no file of rules":"это не файл правил",
+"the file has another rule of this name":"в файле есть ещё одно правило с таким именем"
 });

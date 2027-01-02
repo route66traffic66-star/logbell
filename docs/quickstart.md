@@ -120,6 +120,8 @@ Under "Monitor → Log rules", click **New rule**. One window asks four things: 
 2. **Shadow mode**: enable shadow first; it evaluates and records alerts as usual but sends no notifications. Observe for a few days and confirm it is quiet and accurate.
 3. **Go live**: once it looks right, promote it to a live rule.
 
+**Rules as a file**: "Export" on the rules page writes the rules you tick into one file, with the severity you set for each in the table; the rules on this machine stay as they are. "Import" reads such a file and first shows the same table: tick what you want, change severities one by one or for all ticked rules together, and only then is anything saved. A rule of the same name that is already here is replaced only when you tick it, and stays switched on or off as it was. Rules that drop logs or only record are marked in the table.
+
 The rules page flags rules that have never matched or trigger too often; check it periodically.
 
 

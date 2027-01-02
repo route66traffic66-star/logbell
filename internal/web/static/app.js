@@ -476,7 +476,7 @@ function selAllRules(on){for(const x of shownRules())on?RSEL.add(x.name):RSEL.de
 async function bulkRules(what){const sel=new Set(RSEL);let n=0;
  const change=what==='on'?r=>!r.enabled&&{...r,enabled:true}:what==='off'?r=>r.enabled&&{...r,enabled:false}:r=>r.mode!=='drop'&&ruleLevel(r)!==what&&{...r,severity:what};
  try{await saveRules(rs=>{n=0;return rs.map(r=>{const next=sel.has(r.name)&&change(r);if(!next)return r;n++;return next})});toast(LBF('{1} rules changed',n))}catch(e){toast(e.message,'bad')}}
-function renderRules(){const ro=ME.role==='viewer';$('tplBtn').hidden=$('newRule').hidden=ro; // a viewer can look, and gets no buttons that would be refused
+function renderRules(){const ro=ME.role==='viewer';$('tplBtn').hidden=$('newRule').hidden=$('rulesImp').hidden=ro; // a viewer can look, and gets no buttons that would be refused
  const names=new Set(RULES.map(r=>r.name));for(const n of RSEL)if(!names.has(n))RSEL.delete(n);
  if(RULE_NEW)RLV=''; // the rule just saved has to be there to be shown
  ruleBar(ro);
@@ -579,6 +579,37 @@ async function putRule(r,old){await saveRules(rs=>{if(!old)return addRule(rs,r);
   if(!same(rs[i],old))throw new Error('Someone else changed this rule while it was open here; close the editor and open it again');
   rs[i]=r;return rs});RULE_NEW=r.name}
 async function saveRule(){try{await putRule(ruleFromEditor(),EDIT);dlgRule.close()}catch(e){$('r_err').textContent=e.message}}
+
+// ---------- Files of rules: which ones, and with what level, is settled before anything is written ----------
+// RF: what the dialog shows. rows: {r: the rule, on: ticked, here: what there is of that name, error: why it cannot be used}.
+let RF={rows:[],imp:false};
+const rfOn=()=>RF.rows.filter(x=>x.on);
+const RFHERE={same:'Already here',level:'Here with another level',other:'Here, but different'};
+function saveFile(name,text){const a=document.createElement('a'),n=new Date();a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ a.download=`${name}-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}${p2(n.getSeconds())}.json`;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function rfOpen(rows,imp){RF={rows,imp};$('rfErr').textContent='';
+ $('rfTitle').textContent=imp?'Import rules':'Export rules';
+ $('rfHint').textContent=imp?'Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.':'Tick the rules for the file and set the levels they have in it. The rules here stay as they are.';
+ rfDraw();$('dlgRf').showModal()}
+function rfExport(){rfOpen(RULES.map(r=>({r:structuredClone(r),on:true})),false)}
+async function rfImport(_,el){const f=el.files[0];el.value='';if(!f)return;let d;
+ try{d=JSON.parse(await f.text())}catch(e){toast('The file is not valid JSON.','bad');return}
+ let rules;try{({rules}=await send('POST','/api/v1/rules/check',d))}catch(e){toast(e.message,'bad');return}if(!rules.length){toast('The file has no rules.','bad');return}
+ await catalog();rfOpen(rules.map(x=>({r:x.rule||{name:x.name},on:!x.error&&!x.here,here:x.here,error:x.error})),true)}
+function rfDraw(){const rows=RF.rows,can=rows.filter(x=>!x.error),on=rfOn().length,lvl=(x,i)=>x.r.mode==='drop'?'-':`<select aria-label="${esc(LB.tr('Level')+': '+LB.tr(x.r.name))}" data-change="rfLevel" data-arg="${i}">${LEVELS.map(l=>`<option value="${l}"${ruleLevel(x.r)===l?' selected':''}>${SVN[l]}</option>`).join('')}</select>`;
+ $('rfTbl').innerHTML=`<tr><th><input type="checkbox" aria-label="Select all" data-change="rfAll" data-checked${can.length&&can.every(x=>x.on)?' checked':''}></th><th>Name</th><th>Level</th><th>Conditions</th></tr>`+rows.map((x,i)=>x.error?`<tr class="row-off"><td></td><td class="main">${esc(LB.tr(x.r.name))}</td><td></td><td class="wide bad">${esc(x.error)}</td></tr>`:
+   `<tr><td><input type="checkbox" aria-label="${esc(LB.tr(x.r.name))}" data-change="rfPick" data-arg="${i}" data-checked${x.on?' checked':''}></td><td class="main">${esc(LB.tr(x.r.name))}${[RFHERE[x.here],x.r.mode&&MODE_SHORT[ruleModeOf({...x.r,enabled:true})],!x.r.enabled&&'Disabled'].filter(Boolean).map(s=>` <span class="tag">${s}</span>`).join('')}</td><td>${lvl(x,i)}</td><td class="wide">${condHtml(x.r)}</td></tr>`).join('');
+ $('rfBulk').innerHTML=on?'<span class="hint">'+LB.tr('Set level')+'</span>'+LEVELS.map(l=>`<button type="button" data-click="rfSet" data-arg="${l}"><span class="lv sv-${l}">${SVN[l]}</span></button>`).join(''):'';
+ $('rfOk').disabled=!on;$('rfOk').textContent=LBF(RF.imp?'Import {1} rules':'Export {1} rules',on)}
+function rfLevel(i,el){RF.rows[i].r.severity=el.value}
+function rfPick(i,on){RF.rows[i].on=on;rfDraw()}
+function rfAll(on){for(const x of RF.rows)x.on=on&&!x.error;rfDraw()}
+function rfSet(l){for(const x of rfOn())if(x.r.mode!=='drop')x.r.severity=l;rfDraw()}
+async function rfGo(){const rules=rfOn().map(x=>x.r),n=rules.length;
+ if(!RF.imp)saveFile('logbell-rules',JSON.stringify({product:'Logbell',kind:'rules',format:1,created:new Date().toISOString(),rules},null,1));
+ else try{await saveRules(rs=>{for(const r of rules){const i=rs.findIndex(x=>x.name===r.name);if(i<0)rs.push(r);else rs[i]={...r,enabled:rs[i].enabled}}return rs})}catch(e){$('rfErr').textContent=e.message;return} // whether a rule is on here stays
+ $('dlgRf').close();toast(LBF(RF.imp?'{1} rules imported':'{1} rules exported',n))}
 
 // ---------- New rule: one window for someone who has never written one ----------
 // Only "what" has to be answered: everything else starts with what suits that fault, and the lower part says what the
@@ -1136,10 +1167,7 @@ function bakOpen(){$('bk_pw').value=$('bk_pw2').value=$('bk_err').textContent=''
 async function bakSave(){const pw=$('bk_pw').value,b=$('bk_ok');
  if([...pw].length<12||pw!==$('bk_pw2').value){$('bk_err').textContent=pw!==$('bk_pw2').value?'The passwords do not match':'The password needs at least 12 characters';return}
  b.disabled=true;
- try{const d=await api('POST','/api/v1/backup',{password:pw}),a=document.createElement('a'),n=new Date();
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
-  a.download=`logbell-backup-encrypted-${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}${p2(n.getSeconds())}.json`;
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);dlgBak.close()}
+ try{saveFile('logbell-backup-encrypted',JSON.stringify(await api('POST','/api/v1/backup',{password:pw})));dlgBak.close()}
  catch(e){$('bk_err').textContent=e.message}finally{b.disabled=false}}
 async function restore(){const f=$('rsFile').files[0];if(!f){$('rsMsg').textContent='Choose a backup file first';return}
  let d;try{d=JSON.parse(await f.text())}catch(e){$('rsMsg').textContent='The backup file is not valid JSON.';return}
@@ -1227,6 +1255,7 @@ const ACT={
  copyLinuxCmd,watchLinux,
  openDlg:a=>$(a).showModal(),
  duSwitch,duStart,
+ rfImport,rfLevel,
  closeDlg:a=>$(a).close(),
  wizTog:(a,el)=>wizEvent(a,el.checked),
  wizWord:(i,el)=>{el.checked?W.log.on.add(i):W.log.on.delete(i);wizDraw()},

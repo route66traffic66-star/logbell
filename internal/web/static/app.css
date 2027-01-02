@@ -714,3 +714,7 @@ body:has(#p-ports.on #pmActs:not([hidden])) #toasts{bottom:88px}
 .du-chan{display:inline-flex;align-items:center;gap:4px;margin-inline-end:12px;cursor:pointer}.du-chan input{width:auto}
 .du-chans{display:flex;flex-wrap:wrap;gap:4px 0;max-height:240px;overflow:auto}
 #duWeek,#duPeople{width:100%}#p-duty .card{overflow-x:auto}
+
+/* ---------- Files of rules ---------- */
+#rfTbl{width:100%}#dlgRf{width:min(960px,94vw)}.rf-list{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r2)}
+#rulesImp[hidden]{display:none}

@@ -69,7 +69,7 @@
 </main>
 
 <main class="page" id="p-rules">
- <div class="card span4"><div class="toolbar"><h2 style="margin:0">Alert rules</h2><span class="grow"></span><button data-click="toggleTpl" id="tplBtn" aria-expanded="false" aria-controls="tplBox">Common rules</button><button class="btn-p" id="newRule" data-click="openWiz">+ New rule</button></div>
+ <div class="card span4"><div class="toolbar"><h2 style="margin:0">Alert rules</h2><span class="grow"></span><button data-click="toggleTpl" id="tplBtn" aria-expanded="false" aria-controls="tplBox">Common rules</button><button id="rulesExp" data-click="rfExport">Export</button><label class="backup-picker" id="rulesImp">Import<input type="file" id="rfFile" accept=".json,application/json" data-change="rfImport"></label><button class="btn-p" id="newRule" data-click="openWiz">+ New rule</button></div>
   <div id="tplBox" hidden></div>
   <div class="toolbar" id="ruleBar"></div>
   <table id="ruleTbl"></table></div>
@@ -371,6 +371,15 @@
 </form></dialog>
 
 
+
+<dialog id="dlgRf"><form method="dialog" data-nosubmit>
+ <h2 style="font-size:16px;color:var(--fg)" id="rfTitle">Export rules</h2>
+ <p class="hint" id="rfHint"></p>
+ <div class="toolbar"><span class="rule-bulk" id="rfBulk"></span></div>
+ <div class="rf-list"><table id="rfTbl"></table></div>
+ <p class="bad" id="rfErr" role="alert"></p>
+ <div class="toolbar" style="justify-content:flex-end"><button data-click="closeDlg" data-arg="dlgRf">Cancel</button><button class="btn-p" id="rfOk" data-click="rfGo"></button></div>
+</form></dialog>
 
 <dialog id="dlgDu"><form method="dialog" data-nosubmit>
  <h2 style="font-size:16px;color:var(--fg)" id="duTitle">Add a person</h2>

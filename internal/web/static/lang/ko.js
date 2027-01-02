@@ -1710,5 +1710,22 @@ LB_PACK("ko",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"줄의 어느 항목이든 누를 수 있습니다: 중요한 단어, 장치, 로그 종류. 회색 단어는 숫자가 있어 보통 매번 다릅니다.",
 "Damaged log files":"손상된 로그 파일",
 "Affected object":"장애 대상",
-"Certificate about to expire or expired":"인증서가 곧 만료되거나 만료됨"
+"Certificate about to expire or expired":"인증서가 곧 만료되거나 만료됨",
+"Export":"내보내기",
+"Import":"가져오기",
+"Export rules":"규칙 내보내기",
+"Import rules":"규칙 가져오기",
+"Already here":"이미 있음",
+"Here with another level":"이미 있음, 수준이 다름",
+"Here, but different":"이미 있음, 내용이 다름",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"아직 저장되지 않았습니다. 가져올 규칙을 선택하고 수준을 정하십시오. 이미 있는 규칙은 선택한 경우에만 바뀝니다.",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"파일에 넣을 규칙을 선택하고 파일에서의 수준을 정하십시오. 여기 있는 규칙은 그대로입니다.",
+"The file is not valid JSON.":"파일이 올바른 JSON이 아닙니다.",
+"The file has no rules.":"파일에 규칙이 없습니다.",
+"Import {1} rules":"규칙 {1}개 가져오기",
+"Export {1} rules":"규칙 {1}개 내보내기",
+"{1} rules imported":"규칙 {1}개를 가져왔습니다",
+"{1} rules exported":"규칙 {1}개를 내보냈습니다",
+"this is no file of rules":"규칙 파일이 아닙니다",
+"the file has another rule of this name":"파일에 같은 이름의 규칙이 또 있습니다"
 });

@@ -1710,5 +1710,22 @@ LB_PACK("zh",{
 "Click anything in the line: the words that matter, the device, the type of log. Grey words contain digits and usually differ each time.":"日志里的每一项都能点：关键字、设备、日志类型。灰色的字含数字，通常每次都不同。",
 "Damaged log files":"损坏的日志文件",
 "Affected object":"故障对象",
-"Certificate about to expire or expired":"证书快到期或已过期"
+"Certificate about to expire or expired":"证书快到期或已过期",
+"Export":"导出",
+"Import":"导入",
+"Export rules":"导出规则",
+"Import rules":"导入规则",
+"Already here":"这里已有",
+"Here with another level":"这里已有，级别不同",
+"Here, but different":"这里已有，内容不同",
+"Nothing is saved yet. Tick the rules to take over and set their levels. A rule that is here already is replaced only when ticked.":"现在还没有保存。勾选要导入的规则并定好级别。这里已有的规则，勾选了才会被替换。",
+"Tick the rules for the file and set the levels they have in it. The rules here stay as they are.":"勾选要写进文件的规则，并定好它们在文件里的级别。这里的规则不会变。",
+"The file is not valid JSON.":"文件不是有效的 JSON。",
+"The file has no rules.":"文件里没有规则。",
+"Import {1} rules":"导入 {1} 条规则",
+"Export {1} rules":"导出 {1} 条规则",
+"{1} rules imported":"已导入 {1} 条规则",
+"{1} rules exported":"已导出 {1} 条规则",
+"this is no file of rules":"这不是规则文件",
+"the file has another rule of this name":"文件里还有一条同名规则"
 });
