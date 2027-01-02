@@ -22,7 +22,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 	"sync"
 
@@ -269,6 +268,9 @@ func webhookBody(t Target, text string, a rules.Alert) ([]byte, string, error) {
 	return nil, "", fmt.Errorf("invalid request body type: %q", t.Params["body_type"])
 }
 
+// rePlaceholder is one {{name}} of a template.
+var rePlaceholder = regexp.MustCompile(`\{\{\s*[^{}\s]+\s*\}\}`)
+
 // renderTemplate substitutes {{.Text}} and friends (Unagikuma's names,
 // plus {{msg}}) and the Uptime Kuma syntax ({% if heartbeatJSON.status %},
 // {{ monitorJSON.name }}, {{ heartbeatJSON.msg }}, ...). For JSON and form
@@ -313,7 +315,6 @@ func renderTemplate(tmpl, text string, a rules.Alert, ct string) string {
 		"heartbeatJSON.ping": "", "heartbeatJSON.duration": "",
 		"heartbeatJSON.important": "true",
 	}
-	out := renderKumaIf(tmpl, raw)
 	esc := func(s string) string {
 		switch ct {
 		case "json":
@@ -324,19 +325,19 @@ func renderTemplate(tmpl, text string, a rules.Alert, ct string) string {
 		}
 		return s
 	}
-	// Longest names first so {{monitorJSON.name}} is not shadowed, and
-	// tolerate any spacing inside the braces: {{msg}}, {{ msg }}, {{  msg  }}.
-	names := make([]string, 0, len(raw))
-	for name := range raw {
-		names = append(names, name)
-	}
-	sort.Slice(names, func(i, j int) bool { return len(names[i]) > len(names[j]) })
-	for _, name := range names {
-		re := regexp.MustCompile(`\{\{\s*` + regexp.QuoteMeta(name) + `\s*\}\}`)
-		out = re.ReplaceAllLiteralString(out, esc(raw[name]))
-	}
-	out = regexp.MustCompile(`\{\{\s*alert\s*\}\}`).ReplaceAllLiteralString(out, string(alertJSON))
-	return out
+	// All placeholders are filled in one pass, so a value that itself holds
+	// something like {{alert}}, as a log line may, stays plain text. Any
+	// spacing inside the braces works: {{msg}}, {{ msg }}, {{  msg  }}.
+	return rePlaceholder.ReplaceAllStringFunc(renderKumaIf(tmpl, raw), func(p string) string {
+		name := strings.TrimSpace(p[2 : len(p)-2])
+		if name == "alert" {
+			return string(alertJSON)
+		}
+		if v, ok := raw[name]; ok {
+			return esc(v)
+		}
+		return p
+	})
 }
 
 // webhookClient is the HTTP client a webhook channel uses: the shared

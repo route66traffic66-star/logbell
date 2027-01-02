@@ -125,9 +125,9 @@ The rules page flags rules that have never matched or trigger too often; check i
 
 ## 7. Handle alerts
 
-- **Acknowledge (ack)**: operator role and above can acknowledge alerts; by default only that alert is acknowledged and later firings still notify. Pick a silence duration (e.g. 10 minutes) when acknowledging to hold repeat notifications for that long.
+- **Acknowledge (ack)**: operator role and above can acknowledge alerts; by default only that alert is acknowledged and later firings still notify. Pick a silence duration (e.g. 10 minutes) when acknowledging to hold repeat notifications for that long; it ends early when the fault is over, so the next one notifies again.
 - **Incidents**: "Monitor → Incidents" shows what is broken now and since when. Everything one rule reports about the same thing is one incident; it ends by itself when the device logs that the port or neighbor is back. One that nothing can end closes after 24 hours without another alert, or after 7 days if the log about the recovery never came. To be told about the end as well, tick "Also notify when it is over" in the rule.
-- **Maintenance windows**: for planned cutovers and upgrades, create a maintenance window (by rule and/or device); during it, alerts are recorded as usual and marked suppressed but do not notify, and normal operation resumes automatically at expiry. It can start later, and repeat every day or every week at the same hours of the server's clock until you delete it. What broke during the window and is still broken when it ends raises its alert then.
+- **Maintenance windows**: for planned cutovers and upgrades, create a maintenance window (by rule and/or device); during it, alerts are recorded as usual and marked suppressed but do not notify, and normal operation resumes automatically at expiry. It can start later, and repeat every day or every week at the same hours of the server's clock until you delete it. What broke during the window and is still broken when it ends raises its alert then. A critical one that no log can end, such as a device restart, does so too.
 
 ## 8. Watch switch ports over SNMP (optional)
 
@@ -199,4 +199,4 @@ journalctl -u logbell | grep 'temporary password'          # The first-startup t
 
 ## Not yet verified
 
-Vendor log format recognition rate, behaviour on real switches, and long-term running on Windows have only test data and have not run in a real data centre. Before going live, trial it with one or two devices and feed back the samples from "Unrecognised logs".
+Long-term running on Windows has only test data. Before relying on it there, trial it with one or two devices.

@@ -47,8 +47,9 @@ func (m *Message) faults(suffix string) []string {
 
 var (
 	reNeighbor = newRe(`\b(?:neighbou?r|nbr|ngb|peer|adjacency)`)
-	// where a log names both ends, or the neighbour without a word for it: MikroTik, and H3C "BGP.vpn1: 10.0.0.2 state has changed"
-	reNeighborAt = newRe(`\br_addr:|\bbgp\.[^ ]*?:`)
+	// where a log names both ends, or the neighbour without a word for it: MikroTik, H3C "BGP.vpn1: 10.0.0.2 state has changed",
+	// and FastIron "nbr state changed, rid 10.0.0.1, nbr addr 10.0.0.2"
+	reNeighborAt = newRe(`\br_addr:|\bbgp\.[^ ]*?:|\bnbr addr `)
 )
 
 // neighbor returns the first address named after a word for neighbour, in canonical form.
@@ -66,7 +67,7 @@ func (m *Message) neighbor() string {
 
 var (
 	// IS-IS names a neighbour by its system, not by an address
-	reISISName = newRe(`\badjacency (?:to )?([a-z0-9][\w.-]*)|\bnbrsysid=([\w.-]+)|\badj l[12] ([a-z0-9][\w.-]*)`)
+	reISISName = newRe(`\badjacency (?:down|up) ((?:[0-9a-f]{4}\.){2}[0-9a-f]{4})|\badjacency (?:to )?([a-z0-9][\w.-]*)|\bnbrsysid=([\w.-]+)|\badj l[12] ([a-z0-9][\w.-]*)`)
 	notNames   = set("state", "was", "is", "has", "changed", "went", "with", "down", "up", "lost", "interface", "session", "to", "negotiation", "status", "link", "between", "on", "from")
 )
 

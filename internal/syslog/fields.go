@@ -186,10 +186,13 @@ func (m *Message) extractFields() {
 		if v := m.Fields["devname"]; v != "" {
 			m.Host = v
 		}
-		if v := m.Fields["msg"]; v != "" {
+		if v := m.fortiText(msg); v != "" {
 			m.Message = v
 		}
 		m.Module, m.Mnemonic = m.Fields["subtype"], m.Fields["logid"]
+		if m.Mnemonic == "" {
+			m.Mnemonic = m.Fields["log_id"]
+		}
 	}
 	// port name: prefer ifName / interface from key=value
 	for _, k := range []string{"ifName", "interface", "intf", "port"} {
@@ -203,6 +206,7 @@ func (m *Message) extractFields() {
 	}
 	m.extractAuth()
 	defer m.namedPort()
+	defer m.fortiPath()
 	// state: the last up / down to appear ("changed state to down", "is down")
 	st := lastState(m.Message)
 	if st == "" && strings.Contains(m.Message, "-line") {
@@ -216,7 +220,8 @@ func (m *Message) extractFields() {
 // rePortNamed finds a port by where its name stands: every system has names of its own (ens192, reth0, ether1, 1/1/5,
 // mgmt0, a name given by the administrator), and the logs that say a port went up or down are worded alike.
 var rePortNamed = []*regexp.Regexp{
-	regexp.MustCompile(`(?i)\blink status (?:definitely )?(?:down|up) for interface ([\w.-]+)`), // Linux, a port of a bond; the bond is named first
+	regexp.MustCompile(`(?i)\blink status (?:definitely )?(?:down|up) for interface ([\w.-]+)`),                             // Linux, a port of a bond; the bond is named first
+	regexp.MustCompile(`nic_set_carrier: ([\w.-]+): setting kernel carrier|\blibnl: ([\w.-]+), family \d+, ifi \d+, oper `), // Cumulus Linux
 	regexp.MustCompile(`(?i)\binterface "?([a-z0-9][\w./:-]*)"?,? (?:changed|has|is|was|went|turned|transitioned|state|link|status)\b|` +
 		`\bifName[ =:]+"?([a-z0-9][\w./:-]*)|` + // Juniper
 		`^interface,[a-z,]+ ([a-z0-9][\w./:-]*) link (?:down|up)\b|` + // MikroTik

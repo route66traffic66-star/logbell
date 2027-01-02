@@ -21,7 +21,7 @@ type Message struct {
 	Host     string            `json:"host"`              // device hostname
 	Severity int               `json:"severity"`          // 0-7, unknown is 6
 	Level    string            `json:"level"`             // severity name
-	Vendor   string            `json:"vendor"`            // recognized format: cisco / huawei / h3c / zte / juniper / fortinet / hillstone / json / empty
+	Vendor   string            `json:"vendor"`            // recognized format: cisco / huawei / h3c / zte / juniper / brocade / nokia / dell / extreme / ruckus / ubiquiti / fortinet / checkpoint / sophos / sonicwall / hillstone / json / empty
 	Module   string            `json:"module"`            // module or program name, e.g. BGP, IFNET, mib2d, sshd
 	Mnemonic string            `json:"mnemonic"`          // event name, e.g. ADJCHANGE, SNMP_TRAP_LINK_DOWN
 	Message  string            `json:"message"`           // body
@@ -33,6 +33,7 @@ type Message struct {
 	Matches  []RuleMatch       `json:"matches,omitempty"` // alert rules this line matched, with the push outcome
 	Device   string            `json:"-"`                 // what alerts call the device: Host, with the address added when another device has the same name; empty = Host
 
+	group string // the second part of a Cisco facility, such as BGP in %ROUTING-BGP-5-ADJCHANGE of IOS XR; Module is the first
 }
 
 // InputSNMP marks a log Logbell wrote itself from an alert of the port monitor: the device did not send it.
@@ -55,22 +56,33 @@ type RuleMatch struct {
 	Fault      string    `json:"-"`                     // a fault this line ends: the log an "expected but absent" rule was waiting for
 }
 
+// zoneNames are the names of time zones a device writes after the time.
+const zoneNames = `UTC|GMT|CST|CET|CEST|EST|EDT|PST|PDT|JST|KST|BJT|HKT|SGT|IST|MSK|CDT|MST|MDT|BST|WET|WEST|EET|EEST|AEST|AEDT|ACST|ACDT|AWST|NZST|NZDT|SAST`
+
 // A log can hold line breaks, such as a stack trace in one TCP frame, so the last group takes them in: (?s).
 var (
 	rePri  = regexp.MustCompile(`^<(\d{1,3})>`)
 	re5424 = regexp.MustCompile(`(?s)^1 (\S+) (\S+) (\S+) (\S+) (\S+) (-|(?:\[(?:[^\]\\]|\\.)*\])+) ?(.*)$`)
 	// RFC3164 and common variants: the time may carry a year (before or after), milliseconds, a timezone
-	// (a name, or Huawei's "+08:00" right after the time) and Huawei's daylight saving mark
-	re3164 = regexp.MustCompile(`(?s)^\*?([A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?(?: \d{4})?)([+-]\d\d:\d\d)?(?: DST)?(?: (?:UTC|GMT|CST|CET|CEST|EST|EDT|PST|PDT|JST|KST|BJT|HKT|SGT|IST|MSK)(?:[+-]\d{1,2}(?::?\d\d)?)?)?:? (\S+) (.*)$`)
+	// (a name, or Huawei's "+08:00" right after the time) and Huawei's daylight saving mark. NX-OS writes the year first.
+	re3164 = regexp.MustCompile(`(?s)^\*?((?:\d{4} )?[A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?(?: \d{4})?)([+-]\d\d:\d\d)?(?: DST)?(?: (?:` + zoneNames + `)(?:[+-]\d{1,2}(?::?\d\d)?)?)?:? (\S+) (.*)$`)
 	// ISO time header as used by rsyslog etc.: 2026-12-04T10:00:00+08:00 host msg
 	reISO = regexp.MustCompile(`(?s)^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?) (\S+) (.*)$`)
 	// program tag: sshd[123]: / kernel: / Ebra:
-	// Cisco with "service sequence-numbers" and "logging origin-id": "45: sw1: Dec 30 23:20:00.123 CST: %LINK-3-UPDOWN: ..."
-	reCiscoLead = regexp.MustCompile(`(?s)^(?:\d+: )?(?:([A-Za-z][\w.-]*|\d{1,3}(?:\.\d{1,3}){3}): )?[*.]?([A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?)(?: [A-Z]{3,4})?: (%[A-Z].*)$`)
-	reTag       = regexp.MustCompile(`(?s)^([A-Za-z][\w./-]{0,47})(?:\[(\d+)\])?: (.*)$`)
+	// Cisco with "service sequence-numbers" and "logging origin-id": "45: sw1: Dec 30 23:20:00.123 CST: %LINK-3-UPDOWN: ...",
+	// and NX-OS, which begins with a colon and the year: ": 2026 Dec 30 23:20:00 CST: %ETHPORT-5-IF_UP: ..."
+	reCiscoLead = regexp.MustCompile(`(?s)^(?:\d*: )?(?:([A-Za-z][\w.-]*|\d{1,3}(?:\.\d{1,3}){3}): )?[*.]?((?:\d{4} )?[A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?)(?: [A-Z]{3,5})?: (%[A-Z].*)$`)
+	// Cisco IOS XR puts the node before the time, and the name of "logging hostnameprefix" before the node:
+	// "2534: asr9k RP/0/RSP0/CPU0:Dec 30 23:20:00.123 CST: ifmgr[222]: %PKT_INFRA-LINK-3-UPDOWN : ..."
+	reCiscoXR = regexp.MustCompile(`(?s)^(?:\d+: )?(?:([A-Za-z][\w.-]*|\d{1,3}(?:\.\d{1,3}){3}):? )?((?:[A-Z]{1,4}/)?\d+/[A-Z]{0,4}\d*(?:/[A-Z]{2,5}\d*)+): ?[*.]?((?:\d{4} )?[A-Z][a-z]{2} +\d{1,2} (?:\d{4} )?\d\d:\d\d:\d\d(?:\.\d+)?)(?: [A-Z]{3,5})? ?: (.*)$`)
+	// NX-OS in the format of RFC 5424 has the event in place of the program: "1 2026-12-30T23:20:00+09:00 n9k %ETHPORT-5-IF_UP - - - ..."
+	reCiscoApp = regexp.MustCompile(`^%[A-Z][A-Z0-9_-]*-[0-7]-[A-Z0-9_]+:?$`)
+	reTag      = regexp.MustCompile(`(?s)^([A-Za-z][\w./-]{0,47})(?:\[(\d+)\])?: (.*)$`)
 
 	// Cisco style (Cisco, Ruijie, Arista, Maipu, etc.): %FAC-SEV-MNEMONIC: or %FAC-SUB-SEV-MNEMONIC:
-	reCisco = regexp.MustCompile(`(?s)%([A-Z][A-Z0-9_]*)-(?:[A-Z0-9_]+-)?([0-7])-([A-Z0-9_]+)\s*:?\s*(.*)$`)
+	reCisco = regexp.MustCompile(`(?s)%([A-Z][A-Z0-9_]*)-(?:([A-Z0-9_]+)-)?([0-7])-([A-Z0-9_]+)\s*:?\s*(.*)$`)
+	// NX-OS facilities of three parts are one name: %ETH-PORT-SEC-2-ETH_PORT_SEC_SECURITY_VIOLATION:
+	reCisco3 = regexp.MustCompile(`(?s)%([A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+){2})-([0-7])-([A-Z0-9_]+)\s*:?\s*(.*)$`)
 	// Huawei / H3C: %%01IFNET/4/LINK_STATE(l)[12]:
 	reHuawei = regexp.MustCompile(`(?s)%%(\d\d)([A-Z0-9_-]+)/([0-7])/([A-Za-z0-9_-]+)(?:\([a-z]\))?(?:\[\d+\])?:\s*(.*)$`)
 	// ZTE ZXR10: ... level 5 occurred ... %IFM% Physical interface ...
@@ -128,9 +140,6 @@ func Parse(line, source string, now time.Time) Message {
 	m.Message = strings.TrimSpace(rest)
 	m.extractFields()
 	if m.Vendor == "fortinet" {
-		if id := m.Fields["logid"]; id != "" && m.Mnemonic == "" {
-			m.Mnemonic = id
-		}
 		if sub := m.Fields["subtype"]; sub != "" {
 			m.Module = sub
 		} else if typ := m.Fields["type"]; typ != "" && m.Module == "" {
@@ -139,7 +148,7 @@ func Parse(line, source string, now time.Time) Message {
 	}
 	// the severity field carried by structured logs (Fortinet, JSON) is more accurate than the header PRI
 	if m.Vendor == "fortinet" || m.Vendor == "json" || m.Vendor == "caddy" {
-		for _, k := range []string{"level", "severity"} {
+		for _, k := range []string{"level", "pri", "severity"} {
 			if lv, ok := levelWords[strings.ToLower(m.Fields[k])]; ok {
 				m.Severity = lv
 				break
@@ -174,7 +183,7 @@ var reProgram = regexp.MustCompile(`^[A-Za-z][\w./-]*\[\d+\]:$|^[A-Za-z][A-Za-z_
 // does with "logging timestamp". What follows is then the log itself, and taken for a name it would make one device of
 // all that send the same kind of log.
 func hostOrBody(word, rest string) (host, body string) {
-	if word[0] == '%' || word[0] == '{' || reProgram.MatchString(word) && !strings.HasPrefix(rest, "%") {
+	if word[0] == '%' || word[0] == '{' || word[0] == '<' || strings.HasPrefix(word, "CEF:") || strings.IndexByte(word, '=') > 0 || reProgram.MatchString(word) && !strings.HasPrefix(rest, "%") {
 		return "", word + " " + rest
 	}
 	return word, rest
@@ -182,6 +191,9 @@ func hostOrBody(word, rest string) (host, body string) {
 
 // header splits out time, hostname and program tag, returning the remaining body.
 func (m *Message) header(rest string, now time.Time) string {
+	if items, ok := m.checkPointHeader(rest); ok {
+		return items
+	}
 	if s := re5424.FindStringSubmatch(rest); s != nil {
 		if t, err := time.Parse(time.RFC3339Nano, s[1]); err == nil {
 			m.Time = t
@@ -193,9 +205,18 @@ func (m *Message) header(rest string, now time.Time) string {
 		if sd := s[6]; sd != "-" {
 			m.addField("sd", sd)
 		}
+		if reCiscoApp.MatchString(m.Module) {
+			event := m.Module
+			m.Module = ""
+			return strings.TrimSuffix(event, ":") + ": " + s[7]
+		}
 		return s[7]
 	}
-	if s := re3164.FindStringSubmatch(rest); s != nil {
+	if s := reCiscoXR.FindStringSubmatch(rest); s != nil {
+		m.Time, m.Known = parse3164Time(s[3], now), true
+		m.Host, rest = s[1], s[4]
+		m.addField("node", s[2])
+	} else if s := re3164.FindStringSubmatch(rest); s != nil {
 		m.Time, m.Known = inZone(parse3164Time(s[1], now), s[2]), true
 		m.Host, rest = hostOrBody(s[3], s[4])
 	} else if s := reCiscoLead.FindStringSubmatch(rest); s != nil {
@@ -227,6 +248,31 @@ func submatchIf(ok bool, re *regexp.Regexp, s string) []string {
 
 // vendor recognizes vendor formats, fills Vendor/Module/Mnemonic/Severity, and returns the body.
 func (m *Message) vendor(rest string) string {
+	if text, ok := m.checkPoint(rest); ok {
+		return text
+	}
+	if fortiOS(rest) || fortiProduct(rest) {
+		m.Vendor, m.Known = "fortinet", true
+		return rest
+	}
+	if text, ok := m.sophos(rest); ok {
+		return text
+	}
+	if text, ok := m.sonicWall(rest); ok {
+		return text
+	}
+	if text, ok := m.uniFi(rest); ok {
+		return text
+	}
+	if text, ok := m.os10(rest); ok {
+		return text
+	}
+	if text, ok := m.nokia(rest); ok {
+		return text
+	}
+	if text, ok := m.exos(rest); ok {
+		return text
+	}
 	if v := submatchIf(strings.Contains(rest, "%"), reHuawei, rest); v != nil {
 		m.Vendor = "huawei"
 		if v[1] == "10" {
@@ -237,9 +283,23 @@ func (m *Message) vendor(rest string) string {
 		return v[5]
 	}
 	if v := submatchIf(strings.Contains(rest, "%"), reCisco, rest); v != nil {
+		m.Vendor, m.Module, m.group, m.Mnemonic, m.Known = "cisco", v[1], v[2], v[4], true
+		m.Severity, _ = strconv.Atoi(v[3]) // the regexp only matches a single digit here
+		return v[5]
+	}
+	if v := submatchIf(strings.Contains(rest, "%"), reCisco3, rest); v != nil {
 		m.Vendor, m.Module, m.Mnemonic, m.Known = "cisco", v[1], v[3], true
 		m.Severity, _ = strconv.Atoi(v[2]) // the regexp only matches a single digit here
 		return v[4]
+	}
+	if text, ok := m.raslog(rest); ok {
+		return text
+	}
+	if text, ok := m.cumulus(rest); ok {
+		return text
+	}
+	if sd := m.Fields["sd"]; m.Mnemonic != "" && strings.Contains(sd, "[junos@2636.") {
+		return m.junosSD(sd, rest)
 	}
 	if v := submatchIf(strings.Contains(rest, "@"), reHillstone, rest); v != nil {
 		m.Vendor, m.Module, m.Mnemonic, m.Known = "hillstone", v[1], v[2], true
@@ -257,7 +317,7 @@ func (m *Message) vendor(rest string) string {
 	if strings.HasPrefix(strings.TrimSpace(rest), "{") {
 		return rest // JSON is handled in extractFields
 	}
-	if strings.Contains(rest, "logid=") && (strings.Contains(rest, "devname=") || strings.Contains(rest, "type=")) {
+	if strings.Contains(rest, "logid=") && !strings.Contains(rest, "alogid=") && (strings.Contains(rest, "devname=") || strings.Contains(rest, "type=")) { // not "catalogid="
 		m.Vendor, m.Known = "fortinet", true
 		return rest
 	}
@@ -293,6 +353,9 @@ func (m *Message) vendor(rest string) string {
 	if v := submatchIf(strings.Contains(rest, ","), reMikroTik, rest); v != nil {
 		m.Vendor, m.Module, m.Known = "mikrotik", v[1], true
 		return rest
+	}
+	if text, ok := m.ruckus(rest); ok {
+		return text
 	}
 	if m.Module != "" {
 		if v := reJuniperEvt.FindStringSubmatch(rest); v != nil {
@@ -366,7 +429,7 @@ func parse3164Time(s string, now time.Time) time.Time {
 		}
 		s = s[:i] + s[j:]
 	}
-	for _, layout := range []string{"Jan 2 2006 15:04:05", "Jan 2 15:04:05 2006", "Jan 2 15:04:05"} {
+	for _, layout := range []string{"Jan 2 2006 15:04:05", "Jan 2 15:04:05 2006", "2006 Jan 2 15:04:05", "Jan 2 15:04:05"} {
 		if t, err := time.ParseInLocation(layout, s, time.Local); err == nil {
 			if t.Year() == 0 {
 				t = t.AddDate(now.Year(), 0, 0)

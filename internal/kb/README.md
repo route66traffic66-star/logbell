@@ -21,8 +21,8 @@ Explanations and recommended actions are written by us; we do not translate or c
 
 ## Current state
 
-3,118 entries. Every curated entry was checked against the vendor's official
-documentation in December 2026: entries whose mnemonic or message could not be
+4,390 entries. Every curated entry was checked against the vendor's official
+documentation in December 2026 and January 2027: entries whose mnemonic or message could not be
 found in an official source were removed, and wrong severities, templates and
 examples were corrected to the official wording. H3C is extracted by script
 from the official references; the rest are curated by hand against the sources
@@ -31,18 +31,32 @@ named in each file's header.
 | Vendor | Count |
 |---|---:|
 | H3C (Comware 7, four official references, script-extracted) | 2,525 |
-| Cisco (IOS XE, NX-OS, ASA) | 131 |
-| Huawei (VRP, CloudEngine, USG) | 72 |
+| Huawei (VRP, CloudEngine, USG) | 317 |
+| Cisco (IOS XE, NX-OS, IOS XR, ASA) | 290 |
+| Fortinet (FortiOS, FortiADC, FortiMail, FortiWeb, FortiManager, FortiAnalyzer) | 286 |
+| SonicWall (SonicOS) | 92 |
+| Palo Alto (PAN-OS) | 87 |
+| Juniper (Junos) | 83 |
+| Nokia (SR OS) | 68 |
+| Ruckus (ICX switches, FastIron) | 62 |
 | HPE Aruba (AOS-CX) | 60 |
+| Dell (SmartFabric OS10) | 58 |
+| Sophos (Sophos Firewall) | 55 |
+| F5 (BIG-IP TMOS) | 52 |
 | BMC (Dell iDRAC, HPE iLO, Lenovo XCC, IPMI SEL) | 51 |
-| Juniper (Junos) | 44 |
+| Brocade (Fabric OS) | 50 |
+| Extreme (ExtremeXOS, Switch Engine) | 43 |
 | Arista (EOS) | 41 |
-| Fortinet (FortiOS) | 41 |
+| NVIDIA (Cumulus Linux, Onyx) | 39 |
 | Linux (kernel, systemd, sshd, sudo, mdadm, etc.) | 33 |
 | Ruijie (RGOS) | 33 |
-| Palo Alto (PAN-OS) | 32 |
-| F5 (BIG-IP TMOS) | 28 |
 | MikroTik (RouterOS) | 27 |
+| Check Point (ClusterXL, Log Exporter) | 21 |
+| Ubiquiti (UniFi Network) | 17 |
+
+Ubiquiti publishes the names of its logs, but neither their numbers nor their
+severities. In these entries the severity is ours (4 for a fault, 6 for the
+rest), and the number in the examples stands for the real one.
 
 ## Regenerating
 

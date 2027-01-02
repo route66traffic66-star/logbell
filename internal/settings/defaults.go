@@ -37,6 +37,10 @@ func DefaultRules() []rules.Rule {
 		{Enabled: false, Severity: "info", Name: "Successful device login", Events: ev("login_ok"), GroupFields: []string{"user"}},
 		{Enabled: false, Severity: "warning", Name: "Login brute force (5 or more failures from one source in 5 minutes)", Events: ev("login_fail"), GroupFields: []string{"src_ip"}, Count: 5, Window: d(5 * time.Minute), Cooldown: d(30 * time.Minute)},
 		{Enabled: false, Severity: "critical", Name: "Login failure flood (20 or more failures from one source in 5 minutes)", Events: ev("login_fail"), GroupFields: []string{"src_ip"}, Count: 20, Window: d(5 * time.Minute), Cooldown: d(30 * time.Minute)},
+		{Enabled: false, Severity: "critical", Name: "Severe keyword in log text (panic / fatal / out of memory)",
+			Match:    `(?i)(kernel panic|panic:|fatal error|fatal:|segmentation fault|segfault|core dumped|out of memory|oom-killer|killed process|watchdog (timeout|reset|expired)|uncorrectable (error|ecc)|machine check exception|hardware error|remounted read-only|read-only file ?system|i/o error|critical error|\[critical\]|level[=": ]+(critical|fatal)\b)`,
+			Exclude:  `(?i)no (fatal|critical) errors?|(panic|fatal|critical) (recovered|cleared|resolved)`,
+			Cooldown: d(10 * time.Minute)},
 	}
 	return append(base, DefaultVendorRules()...)
 }

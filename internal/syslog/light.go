@@ -15,7 +15,8 @@ package syslog
 // reNotCalm names those, and wins over reRecovery wherever the two are consulted.
 
 var reNotCalm = rx(`(\b(not|never|no longer|failed to|unable to|cannot|can not)|n['’]t) (be |been |yet )*(clear(ed)?|recover(ed|y)?|restor(ed|e)?|resum(ed|e)?)\b|` +
-	`\b(recovery|restoration) (failed|failure|in progress|timed out)\b|` +
+	`\b(recovery|restoration) (failed|failure|in progress|timed out|is being made)\b|` +
+	`\brestored (to )?(the )?factory\b|` +
 	`\b(cache|counter|counters|statistics|stats|log|logs|history) (was |were |is )?(cleared|reset)\b|` +
 	`\b(still|remains?|continues? to be) (down|failed|failing|high|overloaded|unreachable)\b`)
 
@@ -26,7 +27,9 @@ var reConfigOp = rx(`failed to (configure|enable|disable|add|delete|create|set|a
 	`(^|[^a-z0-9])(deleted|added|created|modified|configured|cleared) (the )?(url|shortcut|policy|context|gateway|user|item|list|entry|rule|configuration)\b`)
 
 // calm reports whether the line says the trouble is over, as opposed to merely holding a calm word.
-func (r *recognition) calm() bool { return r.has(reRecovery) && !r.has(reNotCalm) }
+func (r *recognition) calm() bool {
+	return r.over || r.event == "" && r.has(reRecovery) && !r.has(reNotCalm)
+}
 
 // severe is the severity "critical". Emergency and alert are below it.
 const severe = 2

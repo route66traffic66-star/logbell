@@ -127,12 +127,36 @@ func (k *KB) initMatchers() {
 			k.byVendor[v] = append(k.byVendor[v], ce)
 		}
 	}
+	k.fortiEvents = map[string]Message{}
+	for _, m := range k.Messages {
+		if strings.EqualFold(m.Vendor, "fortinet") && len(m.Mnemonic) == 10 && m.Mnemonic[:2] == "01" {
+			k.fortiEvents[m.Mnemonic[4:]] = m
+		}
+	}
 	for v := range k.byVendor {
 		sort.Slice(k.byVendor[v], func(i, j int) bool {
 			return k.byVendor[v][i].score > k.byVendor[v][j].score
 		})
 	}
 }
+
+// secondPart returns the second part of a Cisco facility: BGP in "%ROUTING-BGP-5-ADJCHANGE : ..." of IOS XR. The module of
+// that log is ROUTING, which alone does not tell one protocol from another.
+func secondPart(text, module string) string {
+	_, rest, ok := strings.Cut(text, "%"+module+"-")
+	if !ok {
+		return ""
+	}
+	part, _, ok := strings.Cut(rest, "-")
+	if !ok || len(part) < 2 { // the severity
+		return ""
+	}
+	return part
+}
+
+// ownNames are the vendors whose numbers and names say nothing about the logs of another: 83 of SonicWall is a port scan, and
+// state-change of Palo Alto is about a pair of firewalls, not about BFD as on Arista.
+var ownNames = map[string]bool{"sonicwall": true, "sophos": true, "paloalto": true}
 
 // Match looks up the best KB explanation for a parsed syslog message.
 // Fast paths: O(1) exact vendor/module/mnemonic -> cisco-family fallback -> mnemonic index -> vendor-scoped template match.
@@ -148,11 +172,26 @@ func (k *KB) Match(vendor, module, mnemonic, text string) (Hit, bool) {
 		}
 		// Cisco-style %FAC-SEV-MNEM: is shared by Cisco, Arista, and Ruijie
 		if v == "cisco" {
+			if group := secondPart(text, mod); group != "" {
+				for _, both := range []string{mod + "-" + group, group} {
+					if m, ok := k.Lookup(v, both, mn); ok {
+						return k.buildHit(m), true
+					}
+				}
+			}
 			for _, alt := range []string{"arista", "ruijie"} {
 				if m, ok := k.Lookup(alt, mod, mn); ok {
 					return k.buildHit(m), true
 				}
 			}
+		}
+	}
+
+	// The number of a FortiOS event log is its last six digits. The two before them say which menu it belongs to, and that has
+	// changed from one release to another: 0100022923 in FortiOS 6.2 is 0113022923 in 6.4.
+	if v == "fortinet" && len(mn) == 10 && mn[:2] == "01" {
+		if m, ok := k.fortiEvents[mn[4:]]; ok {
+			return k.buildHit(m), true
 		}
 	}
 
@@ -167,7 +206,11 @@ func (k *KB) Match(vendor, module, mnemonic, text string) (Hit, bool) {
 						}
 					}
 				}
-				return k.buildHit(hits[0]), true
+				for _, m := range hits {
+					if !ownNames[v] && !ownNames[m.Vendor] {
+						return k.buildHit(m), true
+					}
+				}
 			}
 		}
 	}
@@ -177,7 +220,7 @@ func (k *KB) Match(vendor, module, mnemonic, text string) (Hit, bool) {
 		norm := squash(rePID.ReplaceAllString(text, ":"))
 		searchVendors := []string{v}
 		if v == "" {
-			searchVendors = []string{"linux", "hp"}
+			searchVendors = []string{"linux", "hp", "nvidia"} // Onyx writes like a server
 		}
 		for _, sv := range searchVendors {
 			for _, ce := range k.byVendor[sv] {

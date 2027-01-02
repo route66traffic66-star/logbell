@@ -175,6 +175,7 @@ type options struct {
 	tlsMode, certFile, keyFile string
 	showVersion                bool
 	explicit                   map[string]bool // flags given on the command line
+	syslogBusy                 bool            // set at the start: another program holds the syslog port
 }
 
 // parseOptions parses and checks the flags, and applies -log-format. When
@@ -401,8 +402,12 @@ func logStarted(o options, webTLS *web.WebTLSManager, firstRun bool) {
 	}
 	lan := web.LANHosts()
 	urls := consoleURLs(o.httpAddr, webTLS.HTTPS(), lan)
-	log.Printf("Logbell %s started: console %s, syslog receiver %s (UDP and TCP), data directory %s, %s",
-		version, urls[0], o.listen, absData, keep)
+	receiver := fmt.Sprintf("syslog receiver %s (UDP and TCP)", o.listen)
+	if o.syslogBusy {
+		receiver = fmt.Sprintf("syslog receiver off (%s is in use by another program)", o.listen)
+	}
+	log.Printf("Logbell %s started: console %s, %s, data directory %s, %s",
+		version, urls[0], receiver, absData, keep)
 	if len(urls) > 1 {
 		log.Printf("Console address for other hosts on the network: %s", strings.Join(urls[1:], "  "))
 	}
@@ -411,7 +416,11 @@ func logStarted(o options, webTLS *web.WebTLSManager, firstRun bool) {
 		if o.password == "" { // generated and printed by bootstrapAdmin; one that was given is neither printed nor has to be changed
 			signIn += " (the temporary password is above and must be changed)"
 		}
-		log.Printf("Next: open the console and %s; set the switches' syslog server to %s. The default rules are enabled. Alerts appear in the console only; to push them to DingTalk, Feishu or WeCom, add a channel under Monitoring > Notification channels.", signIn, syslogTarget(o.listen, lan))
+		send := "set the switches' syslog server to " + syslogTarget(o.listen, lan)
+		if o.syslogBusy {
+			send = "choose another syslog port or the log files to watch under System > Receive"
+		}
+		log.Printf("Next: open the console and %s; %s. The default rules are enabled. Alerts appear in the console only; to push them to DingTalk, Feishu or WeCom, add a channel under Monitoring > Notification channels.", signIn, send)
 	}
 	if webTLS.Current().Mode == "off" {
 		log.Printf("Warning: HTTPS is disabled for the web console; passwords and sessions travel in clear text. Use only on a trusted network or behind a reverse proxy")
@@ -479,6 +488,7 @@ func run(ctx context.Context, args []string, out io.Writer, ready func(webAddr s
 		if addrInUse(err) && port == "514" {
 			syslogBusy = "port 514 is in use on this host (for example by rsyslogd); watch local files instead or choose another port"
 			log.Printf("Note: %s; the web console has been started.", syslogBusy)
+			o.syslogBusy = true
 		} else {
 			return listenErr("Syslog", o.listen, err)
 		}

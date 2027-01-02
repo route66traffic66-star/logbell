@@ -55,11 +55,12 @@ type file struct {
 
 // KB is the loaded reference library.
 type KB struct {
-	Sources  map[string][]Source // vendor -> documents
-	Messages []Message
-	idx      map[string]int // vendor/module/mnemonic -> index
-	byMn     map[string][]int
-	byVendor map[string][]compiledEntry
+	Sources     map[string][]Source // vendor -> documents
+	Messages    []Message
+	idx         map[string]int // vendor/module/mnemonic -> index
+	byMn        map[string][]int
+	byVendor    map[string][]compiledEntry
+	fortiEvents map[string]Message // FortiOS event logs by message number
 }
 
 var (

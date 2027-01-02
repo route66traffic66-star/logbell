@@ -52,6 +52,9 @@ func (m *Message) Object() string {
 	if v := m.Fields["interface"]; v != "" {
 		return v
 	}
+	if v := m.Fields["subject"]; v != "" && m.Vendor == "nokia" { // "Card 1"
+		return v
+	}
 	return parts("", low)
 }
 
